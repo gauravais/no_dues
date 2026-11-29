@@ -236,7 +236,7 @@ function resolveSchema(schemaRef, openapi) {
 // Run Contract Diff
 async function main() {
   console.log('\n======================================================');
-  console.log('   SVSU No-Dues — Frontend vs Backend Contract Check   ');
+  console.log('   Student No Dues — Frontend vs Backend Contract Check   ');
   console.log('======================================================\n');
   console.log(`Connecting to backend at: ${OPENAPI_URL}`);
 

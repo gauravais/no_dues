@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { APP_NAME, TAGLINE, FOOTER_DISCLAIMER } from '@/config/brand'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -156,11 +157,11 @@ export function LandingPage() {
       <header className="sticky top-0 z-40 w-full border-b border-border bg-white/90 backdrop-blur-md transition-all">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 group">
-            <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-black transition-opacity group-hover:opacity-80">
-              SVSU NO-DUES
+            <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-black uppercase transition-opacity group-hover:opacity-80">
+              {APP_NAME}
             </span>
             <Badge variant="outline" className="hidden sm:inline-flex text-[10px] font-medium py-0 px-1.5 border-zinc-200 text-zinc-500 bg-zinc-50">
-              DIGITAL PORTAL
+              PILOT PORTAL
             </Badge>
           </Link>
 
@@ -206,8 +207,7 @@ export function LandingPage() {
 
           {/* Subheading */}
           <p className="reveal-text text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto mb-8 leading-relaxed font-normal">
-            A parallel departmental clearance workflow for Shri Vishwakarma Skill University.
-            Students apply once; all departments verify simultaneously; the Chairperson signs off; and security deposits are refunded automatically.
+            {TAGLINE} Designed as a parallel departmental clearance workflow for students of Shri Vishwakarma Skill University — apply once, track reviews, and receive your deposit refund.
           </p>
 
           {/* Dual CTAs with Strict Hierarchy */}
@@ -391,7 +391,7 @@ export function LandingPage() {
                 <span>Instant Tamper-Proof Verification</span>
               </div>
               <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-950">
-                Official Digital Certificate with Unguessable QR Code
+                Digital Clearance Certificate with Unguessable QR Code
               </h2>
               <p className="text-sm text-zinc-600 leading-relaxed">
                 When the Chairperson (HoD) approves final clearance, a cryptographically unique UUID certificate code is issued.
@@ -412,10 +412,10 @@ export function LandingPage() {
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div>
                   <span className="font-heading font-extrabold text-xs tracking-wider uppercase text-zinc-400 block">
-                    Official Clearance Certificate
+                    {APP_NAME} Clearance Certificate
                   </span>
                   <span className="font-heading font-bold text-sm text-zinc-900">
-                    Shri Vishwakarma Skill University
+                    For students of Shri Vishwakarma Skill University
                   </span>
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200">
@@ -485,12 +485,11 @@ export function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-zinc-100">
             {/* Col 1: Wordmark & Disclaimer */}
             <div className="md:col-span-2 space-y-3">
-              <span className="font-heading font-extrabold text-base tracking-tight text-black block">
-                SVSU NO-DUES CLEARANCE
+              <span className="font-heading font-extrabold text-base tracking-tight text-black uppercase block">
+                {APP_NAME}
               </span>
               <p className="text-xs text-zinc-500 max-w-sm leading-relaxed">
-                Shri Vishwakarma Skill University capstone project.
-                Digital workflow replacing manual university paper-based clearance forms.
+                {FOOTER_DISCLAIMER} Digital workflow for students of Shri Vishwakarma Skill University replacing manual paper-based clearance forms.
               </p>
             </div>
 
@@ -526,7 +525,7 @@ export function LandingPage() {
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-400 gap-2">
-            <span>© 2026 Shri Vishwakarma Skill University</span>
+            <span>{FOOTER_DISCLAIMER}</span>
           </div>
         </div>
       </footer>

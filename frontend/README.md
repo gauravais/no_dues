@@ -1,6 +1,6 @@
-# SVSU No-Dues Clearance & Refund System (Frontend)
+# Student No Dues — Frontend
 
-An institutional digital clearance and security deposit refund portal built for **Shri Vishwakarma Skill University (SVSU)**. This React application digitizes the traditional paper-based no-dues workflow, replacing physical stamp-collecting with parallel departmental reviews, verifiable cryptographic certificates, and automated registrar reconciliation.
+A student-built digital clearance and security deposit refund pilot for students of **Shri Vishwakarma Skill University** (not an official university system). This React application digitizes the traditional paper-based no-dues workflow, replacing physical stamp-collecting with parallel departmental reviews, verifiable cryptographic certificates, and automated registrar reconciliation.
 
 ---
 
@@ -9,7 +9,7 @@ An institutional digital clearance and security deposit refund portal built for 
 ### Prerequisites
 - Node.js (v18+ or v20+)
 - npm (v9+)
-- SVSU FastAPI Backend running (default: `http://localhost:8000`)
+- Student No Dues Backend running (default: `http://localhost:8000`)
 
 ### Execution Order: Run Backend First
 1. **Start Backend Services**: Ensure Docker PostgreSQL, Alembic migrations, and the FastAPI backend are running on `http://localhost:8000` (refer to `backend/README.md`).
@@ -36,7 +36,7 @@ npm run check:contract
 # Run leak detection (example.edu, DEMO2026, dev_otp)
 npm run check:leaks
 
-# Run wording check (demo, FastAPI, Tailwind, shadcn, React 19, synthetic)
+# Run wording check (demo, FastAPI, Tailwind, shadcn, React 19, synthetic, SVSU, SVSU No-Dues)
 npm run check:wording
 
 # Preview production build locally
@@ -111,12 +111,18 @@ Responsibility is clearly distributed across six distinct university actors to p
 - **Office Context in Decisions**: Table and mobile cards include an Office column. The decision dialog clearly states `"Deciding for: <Office Name>"` to prevent review ambiguity.
 - **Search & Dossier Inspection**: Server-side search filtering across student name and registration number with links to full dossiers (`/officer/requests/:id`). When multiple assigned offices are on one request, distinct review cards appear for each office with independent approval/rejection controls.
 - **Declared Subjects Display**: Lab officers inspect declared course code and title chips corresponding to their lab office.
+- **Pending Clocks, HoD Questions & Bulk Approval**: Pending items display waiting durations and overdue markers. A banner highlights open questions from the Head of Department with a reply dialog (5–500 chars); deciding an item closes its query automatically. Officers can also filter by course and bulk-approve up to 200 pending clearances at once (rejections remain individual).
 - **Decision Modal**: Approve or reject with live `x/500` character counter; remarks are strictly mandatory upon rejection. Plain text notice clarifies valid approval remarks.
 - **Academic Officer Suite**:
   - **Academic Role Guarding**: Roster and Lab Catalog links appear strictly when the officer belongs to at least one academic department. Pure service officers never see roster or catalog views.
   - **Student Roster (`/officer/roster`)**: Programme-scoped student roster management, single student creation, profile editing (including degree programme assignment and 409 conflict notices), CSV batch upload with template download, and department scope filter. Security deposits are entered by Accounts.
   - **Lab Catalog (`/officer/lab-catalog`)**: Laboratory subjects catalog, subject edit dialog, "My labs and workshops" tab (`GET /department/lab-workshops`) for creating and managing active workshops, and CSV upload with dry run verification (`dry_run=true`) and optional missing office creation (`create_missing_offices=true`).
-  - **Clearance Dossier & Add Office (`/officer/requests/:id`)**: Comprehensive student dossier view and post-submission office dispatch modal (`POST /department/requests/{id}/add-department`).
+  - **Clearance Dossier, Timeline & Add Office (`/officer/requests/:id`)**: Comprehensive student dossier view, chronological lifecycle timeline (`GET /department/requests/{id}/timeline`), and post-submission office dispatch modal (`POST /department/requests/{id}/add-department`).
+
+### 3. Chairperson / HoD Portal (`/hod` & `/hod/monitor`)
+- **SLA Monitor (`/hod/monitor`)**: Displays summary KPI cards (`Waiting at offices`, `Overdue (> 24 h)`, `Waiting for you`, `Offices with no officer`), a clickable `Offices Overview` table with 30-day average response hours, pending office chips with waiting duration and SLA tiers (neutral, amber from 75% SLA, red overdue, `No officer assigned`), expandable row timelines (`Timeline`), an `"Ask why"` dialog for pending approvals, and a `"My questions"` tab tracking open, answered, and closed queries.
+- **Approval Queue & Bulk Approval (`/hod`)**: Paginated queue (`GET /hod/queue`) with course filter (`programme_options`), search, row checkboxes + `"Select all matching"` (up to 200), confirmation dialog with course breakdown and required review tick, and skipped-item report (`POST /hod/requests/bulk-decision`).
+- **Clearance Detail & Timeline (`/hod/requests/:id`)**: Full dossier sign-off matrix in `Asia/Kolkata`, chronological `<Timeline />`, add-office modal, and final approve/reject controls.
 
 ### 3. Chairperson / HoD Queue & Dossier (`/hod` & `/hod/requests/:id`)
 - **Academic Review Queue**: Reviews clearance dossiers once all parallel department sign-offs have been approved. Supports filtering by academic department and displays a Department column when chairing multiple faculties.

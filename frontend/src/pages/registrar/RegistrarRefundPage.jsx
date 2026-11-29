@@ -403,7 +403,7 @@ export function RegistrarRefundPage() {
       const url = window.URL.createObjectURL(new Blob([blob], { type: 'text/csv;charset=utf-8;' }))
       const link = document.createElement('a')
       link.href = url
-      link.setAttribute('download', `svsu_refunds_${activeTab.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.csv`)
+      link.setAttribute('download', `student_no_dues_refunds_${activeTab.toLowerCase()}_${new Date().toISOString().slice(0, 10)}.csv`)
       document.body.appendChild(link)
       link.click()
       link.remove()

@@ -1,6 +1,6 @@
 """
-FastAPI application entrypoint for Shri Vishwakarma Skill University (SVSU)
-No-Dues Clearance & Security Deposit Refund System.
+FastAPI application entrypoint for the Student No Dues clearance system
+(a pilot for students of Shri Vishwakarma Skill University).
 """
 from fastapi import FastAPI, Request, HTTPException, status
 from fastapi.exceptions import RequestValidationError
@@ -14,9 +14,10 @@ from backend.app.api.routes import auth, student, department, hod, verify, regis
 from backend.app.core.config import settings
 from backend.app.schemas.common import ErrorResponse
 
-APP_DESCRIPTION = """
-### University No-Dues Clearance & Security Deposit Refund System
-**Shri Vishwakarma Skill University (SVSU)**
+APP_DESCRIPTION = f"""
+### No-Dues Clearance & Security Deposit Refund System
+**{settings.APP_TAGLINE}**
+*For students of Shri Vishwakarma Skill University.*
 
 This backend API replaces the manual paper-based clearance system with an automated digital workflow:
 1. **Parallel Departmental Clearance**: When a student applies for No-Dues clearance, reviews are immediately dispatched in parallel to all applicable university departments:
@@ -81,7 +82,7 @@ TAGS_METADATA = [
 ]
 
 app = FastAPI(
-    title="SVSU No-Dues Clearance API",
+    title=f"{settings.APP_NAME} API",
     version="1.0.0",
     description=APP_DESCRIPTION,
     openapi_tags=TAGS_METADATA,
@@ -190,4 +191,4 @@ def health_check(db: SessionDep) -> HealthCheckResponse:
 
 @app.get("/", tags=["Health"], include_in_schema=False)
 def root():
-    return {"message": "SVSU No-Dues Clearance System API is running", "docs": "/docs"}
+    return {"message": f"{settings.APP_NAME} API is running", "docs": "/docs"}

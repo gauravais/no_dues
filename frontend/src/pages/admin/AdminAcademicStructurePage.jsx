@@ -51,7 +51,7 @@ const TABS = [
 ]
 
 export function AdminAcademicStructurePage() {
-  useDocumentTitle('Academic Structure | SVSU No-Dues')
+  useDocumentTitle('Academic Structure')
   const queryClient = useQueryClient()
 
   const [activeTab, setActiveTab] = useState('FACULTIES')
@@ -261,7 +261,7 @@ export function AdminAcademicStructurePage() {
               Academic Structure
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-              Configure university faculties, academic departments, and degree programmes across Shri Vishwakarma Skill University.
+              Configure faculties, academic departments, and degree programmes for students of Shri Vishwakarma Skill University.
             </p>
           </div>
 

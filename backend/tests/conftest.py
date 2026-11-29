@@ -48,6 +48,7 @@ from backend.app.models.bank import BankDetail
 from backend.app.models.clearance import (
     ClearanceRequest, DepartmentApproval,
     ClearanceStatus, ApprovalStatus, request_lab_courses,
+    HodQuery,
 )
 from backend.app.models.certificate import Certificate
 from backend.app.models.refund import Refund
@@ -122,6 +123,7 @@ def db_session(test_engine, TestingSessionLocal):
     session.execute(delete(AuditLog))
     session.execute(delete(Refund))
     session.execute(delete(Certificate))
+    session.execute(delete(HodQuery))
     session.execute(delete(DepartmentApproval))
     session.execute(delete(request_lab_courses))
     session.execute(delete(ClearanceRequest))

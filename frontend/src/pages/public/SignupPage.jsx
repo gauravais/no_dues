@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { authApi } from '@/api/auth'
 import { useAuthConfig } from '@/hooks/useAuthConfig'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { APP_NAME, TAGLINE } from '@/config/brand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -216,8 +217,8 @@ export function SignupPage() {
         password,
       })
 
-      login(data.access_token)
-      toast.success('Registration complete! Welcome to SVSU No-Dues.')
+      await login(data.access_token)
+      toast.success(`Registration complete! Welcome to ${APP_NAME}.`)
       navigate('/student', { replace: true })
     } catch (err) {
       if (err.response?.status === 429) {
@@ -265,15 +266,15 @@ export function SignupPage() {
         <div className="hidden lg:flex lg:col-span-5 flex-col justify-between space-y-8 pr-4">
           <div className="space-y-4">
             <Link to="/" className="inline-block group">
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-black transition-opacity group-hover:opacity-80">
-                SVSU NO-DUES
+              <span className="font-heading font-extrabold text-2xl tracking-tight text-black uppercase transition-opacity group-hover:opacity-80">
+                {APP_NAME}
               </span>
             </Link>
             <h2 className="font-heading text-2xl font-bold tracking-tight text-zinc-900 leading-snug">
-              Official student account provisioning.
+              Student account registration.
             </h2>
             <p className="text-xs text-zinc-600 leading-relaxed">
-              Verify your institutional registration against the official university roster to begin your digital clearance application.
+              {TAGLINE} Verify your registration against the student roster to begin your clearance application.
             </p>
           </div>
 
@@ -300,7 +301,7 @@ export function SignupPage() {
           </div>
 
           <div className="pt-2 text-[11px] text-zinc-400">
-            Shri Vishwakarma Skill University • Digital Clearance
+            {APP_NAME} • For students of Shri Vishwakarma Skill University
           </div>
         </div>
 
@@ -308,11 +309,11 @@ export function SignupPage() {
         <div className="lg:col-span-7 w-full max-w-md mx-auto space-y-4">
           <div className="text-center lg:hidden mb-4">
             <Link to="/" className="inline-block">
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-black">
-                SVSU NO-DUES
+              <span className="font-heading font-extrabold text-2xl tracking-tight text-black uppercase">
+                {APP_NAME}
               </span>
             </Link>
-            <p className="text-xs text-zinc-500 mt-1">Student Account Provisioning</p>
+            <p className="text-xs text-zinc-500 mt-1">{TAGLINE}</p>
           </div>
 
           {/* Step Indicator */}

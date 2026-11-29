@@ -6,6 +6,8 @@ import { useAuth } from '@/auth/AuthContext'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { AppShell } from '@/components/AppShell'
 import { StatusBadge } from '@/components/StatusBadge'
+import { Timeline } from '@/components/Timeline'
+import { formatDateTimeIST, formatDurationHours, getPendingHours, getSlaVisualState } from '@/lib/time'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
@@ -55,6 +57,7 @@ import {
   PlusCircle,
   FileText,
   Info,
+  Clock,
 } from 'lucide-react'
 
 export function HodRequestDetailPage() {
@@ -89,6 +92,12 @@ export function HodRequestDetailPage() {
     queryFn: async () => {
       return await hodApi.getRequestDetail(Number(id))
     },
+    enabled: Boolean(id),
+  })
+
+  const timelineQuery = useQuery({
+    queryKey: ['hod', 'request', id, 'timeline'],
+    queryFn: () => hodApi.getRequestTimeline(Number(id)),
     enabled: Boolean(id),
   })
 
@@ -482,7 +491,25 @@ export function HodRequestDetailPage() {
                     </TableCell>
 
                     <TableCell className="py-3.5">
-                      <StatusBadge status={app.status} />
+                      <div className="space-y-1">
+                        <StatusBadge status={app.status} />
+                        {app.status === 'PENDING' && (() => {
+                          const hours = getPendingHours(app)
+                          if (hours == null) return null
+                          const sla = getSlaVisualState({ pendingHours: hours, overdue: app.overdue })
+                          return (
+                            <div className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium ${sla.chipClass}`}>
+                              {sla.tier === 'overdue' ? (
+                                <AlertTriangle className="h-2.5 w-2.5" />
+                              ) : (
+                                <Clock className="h-2.5 w-2.5" />
+                              )}
+                              <span>Waiting {formatDurationHours(hours)}</span>
+                              {sla.tier === 'overdue' && <span>(Overdue)</span>}
+                            </div>
+                          )
+                        })()}
+                      </div>
                     </TableCell>
 
                     <TableCell className="py-3.5 text-xs text-zinc-700 max-w-xs">
@@ -500,7 +527,7 @@ export function HodRequestDetailPage() {
                     </TableCell>
 
                     <TableCell className="py-3.5 text-xs text-zinc-600 font-mono">
-                      {app.decided_at ? new Date(app.decided_at).toLocaleString() : '—'}
+                      {app.decided_at ? formatDateTimeIST(app.decided_at) : '—'}
                     </TableCell>
 
                     <TableCell className="py-3.5 text-xs">
@@ -531,6 +558,29 @@ export function HodRequestDetailPage() {
                 ))}
               </TableBody>
             </Table>
+          </div>
+        </div>
+
+        {/* Clearance Lifecycle Timeline */}
+        <div className="rounded-xl border border-border bg-white shadow-card overflow-hidden">
+          <div className="px-6 py-4 border-b border-border bg-zinc-50/60 flex items-center gap-2">
+            <Clock className="w-4 h-4 text-zinc-600" />
+            <div>
+              <h2 className="font-heading text-base font-bold text-zinc-950">
+                Clearance Lifecycle Timeline
+              </h2>
+              <p className="text-xs text-zinc-500">
+                Chronological history of submissions, office decisions, queries, and final review (Asia/Kolkata).
+              </p>
+            </div>
+          </div>
+          <div className="p-6">
+            <Timeline
+              events={timelineQuery.data?.events || []}
+              isLoading={timelineQuery.isLoading}
+              isError={timelineQuery.isError}
+              onRetry={timelineQuery.refetch}
+            />
           </div>
         </div>
 

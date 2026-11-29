@@ -57,7 +57,7 @@ const ROLE_BADGES = {
 }
 
 export function AdminUsersPage() {
-  useDocumentTitle('Staff & Users Directory | SVSU No-Dues')
+  useDocumentTitle('Staff & Users Directory')
   const { user: currentAdmin } = useAuth()
   const queryClient = useQueryClient()
 

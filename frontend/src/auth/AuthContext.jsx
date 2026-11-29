@@ -1,10 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { authApi } from '@/api/auth'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
+  const queryClient = useQueryClient()
   const [token, setToken] = useState(() => {
     return localStorage.getItem('nodues_token') || null
   })
@@ -18,6 +20,7 @@ export function AuthProvider({ children }) {
     return null
   })
   const [isLoading, setIsLoading] = useState(false)
+  const skipNextEffectRef = useRef(false)
 
   const fetchProfile = useCallback(async () => {
     if (!token) {
@@ -41,6 +44,13 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let isMounted = true
+    if (skipNextEffectRef.current) {
+      skipNextEffectRef.current = false
+      setIsLoading(false)
+      return () => {
+        isMounted = false
+      }
+    }
     if (token) {
       authApi.me().then((profile) => {
         if (isMounted) {
@@ -65,26 +75,43 @@ export function AuthProvider({ children }) {
     }
   }, [token])
 
-  const login = (accessToken, userData = null) => {
+  const login = useCallback(async (accessToken, fallbackData = null) => {
+    queryClient.clear()
     localStorage.setItem('nodues_token', accessToken)
-    setToken(accessToken)
-    if (userData) {
-      localStorage.setItem('nodues_user', JSON.stringify(userData))
-      setUser(userData)
-    }
-    authApi.me().then((fresh) => {
-      setUser(fresh)
-      localStorage.setItem('nodues_user', JSON.stringify(fresh))
-    }).catch(() => {})
-  }
+    localStorage.removeItem('nodues_user')
+    setUser(null)
+    setIsLoading(true)
 
-  const logout = () => {
+    try {
+      const fresh = await authApi.me()
+      const merged =
+        fallbackData?.must_change_password && fresh.must_change_password == null
+          ? { ...fresh, must_change_password: true }
+          : fresh
+      localStorage.setItem('nodues_user', JSON.stringify(merged))
+      skipNextEffectRef.current = true
+      setUser(merged)
+      setToken(accessToken)
+      setIsLoading(false)
+      return merged
+    } catch (err) {
+      localStorage.removeItem('nodues_token')
+      localStorage.removeItem('nodues_user')
+      setToken(null)
+      setUser(null)
+      setIsLoading(false)
+      throw err
+    }
+  }, [queryClient])
+
+  const logout = useCallback(() => {
+    queryClient.clear()
     localStorage.removeItem('nodues_token')
     localStorage.removeItem('nodues_user')
     setToken(null)
     setUser(null)
     window.location.href = '/login'
-  }
+  }, [queryClient])
 
   const value = {
     token,

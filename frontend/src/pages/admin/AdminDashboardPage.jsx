@@ -364,7 +364,7 @@ export function AdminDashboardPage() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.setAttribute('download', 'svsu_roster_template.csv')
+    link.setAttribute('download', 'student_roster_template.csv')
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -849,7 +849,7 @@ export function AdminDashboardPage() {
 
                     <div className="space-y-2 pt-2 border-t border-border">
                       <div className="text-[11px]">
-                        <span className="font-bold text-zinc-900">programme:</span> Must match an accredited SVSU programme name exactly (e.g. &apos;B.Tech Robotics and Automation&apos;, &apos;B.Voc Automotive Studies&apos;).
+                        <span className="font-bold text-zinc-900">programme:</span> Must match an active degree programme name exactly (e.g. &apos;B.Tech Robotics and Automation&apos;, &apos;B.Voc Automotive Studies&apos;).
                       </div>
                     </div>
                   </CardContent>

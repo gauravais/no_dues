@@ -11,7 +11,7 @@ from backend.app.core.config import settings
 from backend.app.core.database import SessionLocal
 from backend.app.models.email import EmailOutbox, OutboxStatus
 from backend.app.models.user import User, UserRole, UserDepartment
-from backend.app.models.clearance import ClearanceRequest, DepartmentApproval
+from backend.app.models.clearance import ClearanceRequest, DepartmentApproval, HodQuery
 from backend.app.models.university import Department
 
 logger = logging.getLogger("nodues.email")
@@ -245,14 +245,14 @@ def send_otp_email(
     session: Session | None = None,
 ) -> EmailOutbox:
     """Queues a student signup OTP email in the database outbox."""
-    subject = "SVSU No-Dues Clearance: Your Sign-Up Verification Code"
+    subject = "Student No Dues: Your Sign-Up Verification Code"
     body = (
         f"Dear Student,\n\n"
         f"Your one-time verification code for No-Dues Clearance registration is: {otp_code}\n\n"
         f"This code is valid for 10 minutes.\n"
         f"If you did not initiate this request, please disregard this email.\n\n"
         f"Regards,\n"
-        f"SVSU No-Dues Clearance Team"
+        f"Student No Dues Team"
     )
 
     if session is not None:
@@ -328,12 +328,12 @@ def notify_officers_new_request(session: Session, request: ClearanceRequest) -> 
         body = (
             f"A new student no-dues clearance request has been submitted and is awaiting your review for: {offices_str}.\n\n"
             f"Please log in to review the pending queue:\n{url}\n\n"
-            f"Regards,\nSVSU No-Dues Clearance Team"
+            f"Regards,\nStudent No Dues Team"
         )
         queue_email(
             session=session,
             to_email=officer.email,
-            subject="SVSU No-Dues Clearance: New Request Awaiting Review",
+            subject="Student No Dues: New Request Awaiting Review",
             body=body,
             kind="request_submitted",
             related_request_id=request.id,
@@ -352,13 +352,13 @@ def notify_student_rejection(
     if not student_email:
         return
 
-    subject = f"SVSU No-Dues Clearance: Action Required ({department_name})"
+    subject = f"Student No Dues: Action Required ({department_name})"
     url = f"{settings.FRONTEND_BASE_URL}/student"
     body = (
         f"Your no-dues clearance request was rejected by {department_name}.\n\n"
         f"Department Remarks:\n{remarks}\n\n"
         f"Please resolve the dues and resubmit your clearance request:\n{url}\n\n"
-        f"Regards,\nSVSU No-Dues Clearance Team"
+        f"Regards,\nStudent No Dues Team"
     )
     queue_email(
         session=session,
@@ -397,12 +397,12 @@ def notify_hod_all_approved(session: Session, request: ClearanceRequest) -> None
     if not hod:
         return
 
-    subject = "SVSU No-Dues Clearance: Request Ready for HoD Review"
+    subject = "Student No Dues: Request Ready for HoD Review"
     url = f"{settings.FRONTEND_BASE_URL}/hod/queue"
     body = (
         f"All department clearances have been approved for a student in your academic department.\n\n"
         f"Please review the request and render the final departmental clearance decision:\n{url}\n\n"
-        f"Regards,\nSVSU No-Dues Clearance Team"
+        f"Regards,\nStudent No Dues Team"
     )
     queue_email(
         session=session,
@@ -424,13 +424,13 @@ def notify_student_hod_rejected(
     if not student_email:
         return
 
-    subject = "SVSU No-Dues Clearance: HoD Decision"
+    subject = "Student No Dues: HoD Decision"
     url = f"{settings.FRONTEND_BASE_URL}/student"
     body = (
         f"Your no-dues clearance request was rejected by your Head of Department.\n\n"
         f"HoD Remarks:\n{remarks}\n\n"
         f"Please review the remarks and update your submission:\n{url}\n\n"
-        f"Regards,\nSVSU No-Dues Clearance Team"
+        f"Regards,\nStudent No Dues Team"
     )
     queue_email(
         session=session,
@@ -450,12 +450,12 @@ def notify_hod_approved(session: Session, request: ClearanceRequest) -> None:
         queue_email(
             session=session,
             to_email=student_email,
-            subject="SVSU No-Dues Clearance: Approved by Head of Department",
+            subject="Student No Dues: Approved by Head of Department",
             body=(
                 f"Your no-dues clearance request has received Head of Department approval and has been "
                 f"forwarded to Registrar Accounts for caution money refund verification.\n\n"
                 f"Track your clearance status:\n{url}\n\n"
-                f"Regards,\nSVSU No-Dues Clearance Team"
+                f"Regards,\nStudent No Dues Team"
             ),
             kind="hod_approved_student",
             related_request_id=request.id,
@@ -474,12 +474,12 @@ def notify_hod_approved(session: Session, request: ClearanceRequest) -> None:
         queue_email(
             session=session,
             to_email=ro.email,
-            subject="SVSU No-Dues Clearance: New Clearance Ready for Refund Verification",
+            subject="Student No Dues: New Clearance Ready for Refund Verification",
             body=(
                 f"A clearance request has received HoD approval and is ready for security deposit "
                 f"refund verification.\n\n"
                 f"Please review the registrar queue:\n{reg_url}\n\n"
-                f"Regards,\nSVSU No-Dues Clearance Team"
+                f"Regards,\nStudent No Dues Team"
             ),
             kind="hod_approved_registrar",
             related_request_id=request.id,
@@ -502,11 +502,11 @@ def notify_refund_verified(
     queue_email(
         session=session,
         to_email=student_email,
-        subject="SVSU No-Dues Clearance: Caution Money Refund Verified",
+        subject="Student No Dues: Caution Money Refund Verified",
         body=(
             f"Your caution money refund of Rs. {amount} has been verified by Registrar Accounts.{note_part}\n"
             f"View your clearance status and certificate:\n{url}\n\n"
-            f"Regards,\nSVSU No-Dues Clearance Team"
+            f"Regards,\nStudent No Dues Team"
         ),
         kind="refund_verified",
         related_request_id=request.id,
@@ -529,11 +529,11 @@ def notify_refund_processed(
     queue_email(
         session=session,
         to_email=student_email,
-        subject="SVSU No-Dues Clearance: Refund Payment Processed",
+        subject="Student No Dues: Refund Payment Processed",
         body=(
             f"Your caution money refund has been processed{date_part} with payment transaction reference: {payment_reference}.\n\n"
             f"View your clearance record:\n{url}\n\n"
-            f"Regards,\nSVSU No-Dues Clearance Team"
+            f"Regards,\nStudent No Dues Team"
         ),
         kind="refund_processed",
         related_request_id=request.id,
@@ -554,12 +554,12 @@ def notify_refund_failed(
     queue_email(
         session=session,
         to_email=student_email,
-        subject="SVSU No-Dues Clearance: Refund Payment Failed",
+        subject="Student No Dues: Refund Payment Failed",
         body=(
             f"Your caution money refund transaction could not be completed.\n\n"
             f"Reason: {failure_reason}\n\n"
             f"Please review your details on the clearance dashboard:\n{url}\n\n"
-            f"Regards,\nSVSU No-Dues Clearance Team"
+            f"Regards,\nStudent No Dues Team"
         ),
         kind="refund_failed",
         related_request_id=request.id,
@@ -589,12 +589,12 @@ def notify_student_refund_issue(
         queue_email(
             session=session,
             to_email=reg_user.email,
-            subject=f"SVSU No-Dues: Refund Issue Reported by {student_name} ({masked_reg})",
+            subject=f"Student No Dues: Refund Issue Reported by {student_name} ({masked_reg})",
             body=(
                 f"Student {student_name} (Registration No: {masked_reg}) reported an issue with their refund.\n\n"
                 f"Issue Note: {issue_note}\n\n"
                 f"Inspect clearance dossier and resolve issue:\n{url}\n\n"
-                f"Regards,\nSVSU No-Dues Clearance System"
+                f"Regards,\nStudent No Dues"
             ),
             kind="student_refund_issue",
             related_request_id=request.id,
@@ -629,11 +629,11 @@ def notify_department_added(
         queue_email(
             session=session,
             to_email=officer.email,
-            subject="SVSU No-Dues Clearance: Department Added to Request",
+            subject="Student No Dues: Department Added to Request",
             body=(
                 f"Your department '{department.name}' was added to an active clearance request.\n\n"
                 f"Please review the pending queue:\n{dept_url}\n\n"
-                f"Regards,\nSVSU No-Dues Clearance Team"
+                f"Regards,\nStudent No Dues Team"
             ),
             kind="department_added_officer",
             related_request_id=request.id,
@@ -646,12 +646,12 @@ def notify_department_added(
         queue_email(
             session=session,
             to_email=student_email,
-            subject=f"SVSU No-Dues Clearance: Office Added ({department.name})",
+            subject=f"Student No Dues: Office Added ({department.name})",
             body=(
                 f"The office '{department.name}' was added to your clearance request.\n"
                 f"Reason: {reason}\n\n"
                 f"Track your clearance status:\n{student_url}\n\n"
-                f"Regards,\nSVSU No-Dues Clearance Team"
+                f"Regards,\nStudent No Dues Team"
             ),
             kind="department_added_student",
             related_request_id=request.id,
@@ -672,13 +672,118 @@ def notify_request_cancelled(
     queue_email(
         session=session,
         to_email=student_email,
-        subject="SVSU No-Dues Clearance: Request Cancelled",
+        subject="Student No Dues: Request Cancelled",
         body=(
             f"Your no-dues clearance request has been cancelled.\n"
             f"Reason: {reason}\n\n"
             f"You may submit a new request if needed:\n{student_url}\n\n"
-            f"Regards,\nSVSU No-Dues Clearance Team"
+            f"Regards,\nStudent No Dues Team"
         ),
         kind="cancelled",
+        related_request_id=request.id,
+    )
+
+
+def notify_officers_hod_query(
+    session: Session,
+    query: HodQuery,
+    request: ClearanceRequest,
+    department: Department,
+    asked_by_user: User,
+) -> None:
+    """Queues one outbox email per active officer of the approval's office (no sensitive data)."""
+    officers = session.execute(
+        select(User)
+        .outerjoin(UserDepartment, UserDepartment.user_id == User.id)
+        .where(
+            User.role == UserRole.dept_officer,
+            User.is_active == True,
+            or_(
+                User.department_id == department.id,
+                UserDepartment.department_id == department.id,
+            ),
+        )
+        .distinct()
+    ).scalars().all()
+
+    masked_reg = (
+        mask_reg_number(request.roster_entry.registration_number)
+        if request.roster_entry
+        else "****"
+    )
+    hod_name = asked_by_user.full_name or "Head of Department"
+    dept_url = f"{settings.FRONTEND_BASE_URL}/officer"
+
+    for officer in officers:
+        if not officer.email:
+            continue
+        queue_email(
+            session=session,
+            to_email=officer.email,
+            subject=f"{settings.APP_NAME}: Query from Head of Department ({department.name})",
+            body=(
+                f"The Head of Department ({hod_name}) sent a query regarding a pending clearance "
+                f"for {department.name} (Student Reg. No: {masked_reg}).\n\n"
+                f"Query:\n{query.message}\n\n"
+                f"Please review and reply in your department queue:\n{dept_url}\n\n"
+                f"Regards,\n{settings.APP_NAME} Team"
+            ),
+            kind="hod_query_asked",
+            related_request_id=request.id,
+        )
+
+
+def notify_hod_query_reply(
+    session: Session,
+    query: HodQuery,
+    request: ClearanceRequest,
+    department: Department,
+    replied_by_user: User,
+) -> None:
+    """Queues outbox email to the HoD when an officer replies to a query (no sensitive data)."""
+    recipient = session.get(User, query.asked_by_user_id)
+    if not recipient or not recipient.email or not recipient.is_active:
+        academic_dept_id = (
+            request.roster_entry.programme.academic_department_id
+            if (request.roster_entry and request.roster_entry.programme)
+            else None
+        )
+        if academic_dept_id:
+            recipient = session.execute(
+                select(User)
+                .outerjoin(UserDepartment, UserDepartment.user_id == User.id)
+                .where(
+                    User.role == UserRole.hod,
+                    User.is_active == True,
+                    or_(
+                        User.department_id == academic_dept_id,
+                        UserDepartment.department_id == academic_dept_id,
+                    ),
+                )
+                .distinct()
+            ).scalars().first()
+    if not recipient or not recipient.email:
+        return
+
+    masked_reg = (
+        mask_reg_number(request.roster_entry.registration_number)
+        if request.roster_entry
+        else "****"
+    )
+    officer_name = replied_by_user.full_name or department.name
+    hod_url = f"{settings.FRONTEND_BASE_URL}/hod"
+
+    queue_email(
+        session=session,
+        to_email=recipient.email,
+        subject=f"{settings.APP_NAME}: Reply from {department.name}",
+        body=(
+            f"{department.name} ({officer_name}) replied to your clearance query "
+            f"(Student Reg. No: {masked_reg}).\n\n"
+            f"Reply:\n{query.reply_message}\n\n"
+            f"View queries and monitor status:\n{hod_url}\n\n"
+            f"Regards,\n{settings.APP_NAME} Team"
+        ),
+        kind="hod_query_replied",
         related_request_id=request.id,
     )

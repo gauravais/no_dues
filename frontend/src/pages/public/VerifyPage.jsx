@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { verifyApi } from '@/api/verify'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { APP_NAME, FOOTER_DISCLAIMER } from '@/config/brand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
@@ -50,8 +51,8 @@ export function VerifyPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Home
           </Link>
-          <span className="font-heading font-extrabold text-base tracking-tight text-black">
-            SVSU NO-DUES
+          <span className="font-heading font-extrabold text-base tracking-tight text-black uppercase">
+            {APP_NAME}
           </span>
         </div>
 
@@ -67,7 +68,7 @@ export function VerifyPage() {
                   Public Certificate Verification
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Verify the authenticity of an official SVSU clearance certificate using its unique UUID code.
+                  Verify a {APP_NAME} clearance certificate using its unique UUID code.
                 </CardDescription>
               </div>
             </div>
@@ -107,7 +108,7 @@ export function VerifyPage() {
                       <div>
                         <h3 className="text-sm font-bold text-emerald-950">Valid Clearance Certificate</h3>
                         <p className="text-[11px] text-emerald-800">
-                          Issued by Shri Vishwakarma Skill University
+                          {APP_NAME} record for a student of Shri Vishwakarma Skill University
                         </p>
                       </div>
                     </div>
@@ -145,7 +146,7 @@ export function VerifyPage() {
                     <div>
                       <h3 className="text-sm font-bold text-rose-950">Invalid Certificate Code</h3>
                       <p className="text-xs text-rose-800 mt-0.5">
-                        {result?.detail || 'No official clearance record matches this code in university database.'}
+                        {result?.detail || 'No clearance record matches this code.'}
                       </p>
                     </div>
                   </div>
@@ -157,7 +158,7 @@ export function VerifyPage() {
       </div>
 
       <footer className="text-center text-xs text-muted-foreground mt-8">
-        © 2026 Shri Vishwakarma Skill University
+        {FOOTER_DISCLAIMER}
       </footer>
     </div>
   )

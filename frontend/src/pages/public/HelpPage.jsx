@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { AppShell } from '@/components/AppShell'
+import { APP_NAME, TAGLINE } from '@/config/brand'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import {
@@ -63,10 +64,10 @@ export function HelpPage() {
             Clearance Guide & Support
           </div>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-            SVSU No-Dues Clearance Guide
+            {APP_NAME} Guide
           </h1>
           <p className="text-sm text-zinc-600 leading-relaxed max-w-2xl">
-            Everything you need to know about the digital clearance procedure for graduating and exiting students at Shri Vishwakarma Skill University.
+            Everything you need to know about the digital clearance procedure for students of Shri Vishwakarma Skill University.
           </p>
         </div>
 
@@ -90,17 +91,17 @@ export function HelpPage() {
               </div>
               <div>
                 <CardTitle className="text-base font-bold text-zinc-900">
-                  What is the No-Dues Clearance System?
+                  What is {APP_NAME}?
                 </CardTitle>
                 <CardDescription className="text-xs mt-0.5 text-zinc-500">
-                  Official online clearance platform for Shri Vishwakarma Skill University.
+                  {TAGLINE}
                 </CardDescription>
               </div>
             </div>
           </CardHeader>
           <CardContent className="p-6 space-y-3 text-xs sm:text-sm text-zinc-700 leading-relaxed">
             <p>
-              The <strong>SVSU No-Dues Clearance System</strong> eliminates physical clearance forms and multi-office walking queues by digitizing the student exit and graduation clearance workflow.
+              <strong>{APP_NAME}</strong> eliminates physical clearance forms and multi-office walking queues by digitizing the student exit and graduation clearance workflow for students of Shri Vishwakarma Skill University.
             </p>
             <p>
               Through this portal, all clearance requirements are routed in parallel to departmental officers across academic faculties, specialized laboratories, workshops, the central library, hostel management, sports facilities, and the accounts department.
@@ -193,7 +194,7 @@ export function HelpPage() {
             </CardHeader>
             <CardContent className="p-6 pt-0 text-xs text-zinc-600 leading-relaxed space-y-2">
               <p>
-                Every No-Dues Certificate issued by SVSU features a secure 32-character cryptographic verification code and QR code.
+                Every clearance certificate generated in {APP_NAME} features a secure 32-character cryptographic verification code and QR code.
               </p>
               <p>
                 External employers, academic institutions, and administrative branches can verify genuine certificates at any time via the{' '}
@@ -228,6 +229,12 @@ export function HelpPage() {
               </li>
               <li>
                 <strong>Academic Scope:</strong> Access to the student roster and laboratory catalog is granted whenever an officer belongs to at least one academic department, with scope selectors available to narrow records by academic department. Security deposits are entered by Accounts.
+              </li>
+              <li>
+                <strong>SLA Monitor &amp; Follow-up Questions:</strong> Heads of Department can inspect pending durations across every office in the <em>SLA Monitor</em>, expand any student row for a full chronological timeline, and ask an office why an approval is overdue. Officers see open HoD questions in a banner on their queue and can reply directly (or decide the request to close the question automatically).
+              </li>
+              <li>
+                <strong>Bulk Approval:</strong> Both Officers (on Pending Dues) and Heads of Department can filter by course, select multiple reviewed applications (up to 200 per batch), and approve them together with an optional common remark. Rejections must still be handled one student at a time so each student receives specific remarks.
               </li>
             </ul>
           </CardContent>

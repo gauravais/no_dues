@@ -61,6 +61,9 @@ class Settings(BaseSettings):
 
     # App
     APP_ENV: str = "development"
+    APP_NAME: str = "Student No Dues"
+    APP_TAGLINE: str = "Student-built no-dues clearance pilot. Not an official university system."
+    CERTIFICATE_FOOTER_NOTE: str = "Issued through the Student No Dues pilot system. Not an official university document."
 
     # Seed
     SEED_DEFAULT_PASSWORD: str = "changeme_seed"
@@ -96,6 +99,7 @@ class Settings(BaseSettings):
     EMAIL_ALLOWLIST: str = ""
     REMINDERS_ENABLED: bool = False
     REMINDER_AFTER_DAYS: int = 3
+    OFFICE_RESPONSE_SLA_HOURS: int = 24
 
     # Scheduled Jobs Secret (X-Job-Key protection for /internal/jobs/*)
     JOB_SECRET: str | None = None

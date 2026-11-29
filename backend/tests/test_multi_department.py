@@ -551,7 +551,7 @@ def test_hod_multi_academic_departments(client, db_session):
     res_q = client.get("/hod/queue", headers=headers)
     assert res_q.status_code == 200
     q_data = res_q.json()
-    reg_nums = {item["registration_number"] for item in q_data}
+    reg_nums = {item["registration_number"] for item in q_data["items"]}
     assert "REG_HOD_1" in reg_nums
     assert "REG_HOD_2" in reg_nums
 

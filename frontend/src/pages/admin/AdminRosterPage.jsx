@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 
 export function AdminRosterPage() {
-  useDocumentTitle('Master Student Roster (Fallback) | SVSU No-Dues')
+  useDocumentTitle('Master Student Roster (Fallback)')
   const queryClient = useQueryClient()
 
   const [viewMode, setViewMode] = useState('list') // 'list' or 'upload'
@@ -118,7 +118,7 @@ export function AdminRosterPage() {
   const downloadRosterTemplate = () => {
     const csvContent =
       'registration_number,name,email,mobile,address,programme\r\n' +
-      '2026CS901,Arjun Mehta,arjun.mehta@svsu.ac.in,9876543210,Campus Hostels SVSU,Bachelor of Technology (B.Tech.) Computer Engineering\r\n'
+      '2026CS901,Arjun Mehta,arjun.mehta@svsu.ac.in,9876543210,Campus Hostels Palwal,Bachelor of Technology (B.Tech.) Computer Engineering\r\n'
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')

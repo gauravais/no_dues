@@ -26,3 +26,10 @@ class WorkflowBadRequestError(WorkflowError):
 class WorkflowForbiddenError(WorkflowError):
     """Forbidden action or permission denied (maps to 403)."""
     pass
+
+
+class WorkflowRateLimitError(WorkflowError):
+    """Rate limit exceeded (maps to 429)."""
+    def __init__(self, message: str, retry_after: int = 3600) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after

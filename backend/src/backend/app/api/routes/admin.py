@@ -66,13 +66,19 @@ from backend.app.schemas.department import (
     LabCourseUploadRowReport,
 )
 
-from backend.app.schemas.workflow import StaffCancelRequest, CancelResponse
+from backend.app.schemas.workflow import (
+    StaffCancelRequest,
+    CancelResponse,
+    RequestTimelineResponse,
+    TimelineEventItem,
+)
 from backend.app.services.workflow import (
     staff_cancel_request,
     user_department_ids,
     get_user_departments,
     active_officers_for,
     active_hod_for,
+    build_request_timeline,
 )
 
 from backend.app.services.exceptions import (
@@ -1818,6 +1824,44 @@ def admin_cancel_request(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
     except WorkflowForbiddenError as e:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=e.message)
+
+
+@router.get(
+    "/requests/{request_id}/timeline",
+    response_model=RequestTimelineResponse,
+    status_code=status.HTTP_200_OK,
+    operation_id="admin_get_request_timeline",
+    summary="Get Request Event Timeline (Admin)",
+    description="Returns chronological audit and lifecycle events for any clearance request. Never exposes bank details.",
+    responses={
+        403: {"model": ErrorResponse, "description": "Forbidden for non-admin roles"},
+        404: {"model": ErrorResponse, "description": "Clearance request not found"},
+    },
+)
+def admin_get_request_timeline(
+    request_id: int,
+    db: SessionDep,
+    current_user: User = Depends(require_admin),
+) -> RequestTimelineResponse:
+    req = db.execute(
+        select(ClearanceRequest)
+        .where(ClearanceRequest.id == request_id)
+        .options(
+            joinedload(ClearanceRequest.roster_entry).joinedload(StudentRoster.programme),
+            joinedload(ClearanceRequest.approvals).joinedload(DepartmentApproval.department),
+            joinedload(ClearanceRequest.certificate),
+            joinedload(ClearanceRequest.refund),
+        )
+    ).unique().scalar_one_or_none()
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Clearance request not found.")
+
+    events = build_request_timeline(db, req)
+    return RequestTimelineResponse(
+        request_id=req.id,
+        status=req.status,
+        events=[TimelineEventItem(**ev) for ev in events],
+    )
 
 
 # ---------------------------------------------------------------------------

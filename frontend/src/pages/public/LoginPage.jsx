@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { authApi } from '@/api/auth'
 import { useAuthConfig } from '@/hooks/useAuthConfig'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { APP_NAME, TAGLINE } from '@/config/brand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -98,48 +99,60 @@ export function LoginPage() {
 
   const allowedDomainHint = authConfig?.allowed_domain_hint || 'svsu.ac.in'
 
+  const getDefaultRouteForRole = (role) => {
+    switch (role) {
+      case 'student':
+        return '/student'
+      case 'dept_officer':
+        return '/officer'
+      case 'hod':
+        return '/hod'
+      case 'registrar_accounts':
+        return '/registrar'
+      case 'admin':
+        return '/admin/offices'
+      default:
+        return '/'
+    }
+  }
+
+  const isRouteAllowedForRole = (pathname, role) => {
+    if (!pathname || pathname === '/login' || pathname === '/forbidden') return false
+    if (pathname === '/profile' || pathname === '/change-password') return true
+    switch (role) {
+      case 'student':
+        return pathname === '/student' || pathname.startsWith('/student/')
+      case 'dept_officer':
+        return pathname === '/officer' || pathname.startsWith('/officer/')
+      case 'hod':
+        return pathname === '/hod' || pathname.startsWith('/hod/')
+      case 'registrar_accounts':
+        return pathname === '/registrar' || pathname.startsWith('/registrar/')
+      case 'admin':
+        return pathname === '/admin' || pathname.startsWith('/admin/')
+      default:
+        return false
+    }
+  }
+
   const navigateAfterLogin = useCallback(
     async (accessToken, mustChangePassword) => {
-      login(accessToken, { must_change_password: Boolean(mustChangePassword) })
-
-      if (mustChangePassword) {
-        navigate('/change-password', { replace: true })
-        return
-      }
-
-      // Fetch fresh profile and route to respective dashboard
       try {
-        const profile = await authApi.me()
-        if (profile.must_change_password) {
+        const profile = await login(accessToken, {
+          must_change_password: Boolean(mustChangePassword),
+        })
+
+        if (mustChangePassword || profile?.must_change_password) {
           navigate('/change-password', { replace: true })
           return
         }
 
-        if (from) {
-          navigate(from, { replace: true })
-        } else {
-          switch (profile.role) {
-            case 'student':
-              navigate('/student', { replace: true })
-              break
-            case 'dept_officer':
-              navigate('/officer', { replace: true })
-              break
-            case 'hod':
-              navigate('/hod', { replace: true })
-              break
-            case 'registrar_accounts':
-              navigate('/registrar', { replace: true })
-              break
-            case 'admin':
-              navigate('/admin/offices', { replace: true })
-              break
-            default:
-              navigate('/', { replace: true })
-          }
-        }
+        const targetRoute = isRouteAllowedForRole(from, profile?.role)
+          ? from
+          : getDefaultRouteForRole(profile?.role)
+        navigate(targetRoute, { replace: true })
       } catch {
-        navigate('/', { replace: true })
+        setApiError('Unable to load your user profile after sign-in. Please try again.')
       }
     },
     [login, navigate, from]
@@ -367,15 +380,15 @@ export function LoginPage() {
         <div className="hidden lg:flex lg:col-span-5 flex-col justify-between space-y-8 pr-4">
           <div className="space-y-4">
             <Link to="/" className="inline-block group">
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-black transition-opacity group-hover:opacity-80">
-                SVSU NO-DUES
+              <span className="font-heading font-extrabold text-2xl tracking-tight text-black uppercase transition-opacity group-hover:opacity-80">
+                {APP_NAME}
               </span>
             </Link>
             <h2 className="font-heading text-2xl font-bold tracking-tight text-zinc-900 leading-snug">
-              Autonomous departmental clearance for Shri Vishwakarma Skill University.
+              Clearance workflow for students of Shri Vishwakarma Skill University.
             </h2>
             <p className="text-xs text-zinc-600 leading-relaxed">
-              Replacing manual signature running with an automated parallel approval lifecycle.
+              {TAGLINE}
             </p>
           </div>
 
@@ -422,11 +435,11 @@ export function LoginPage() {
         <div className="lg:col-span-7 w-full max-w-md mx-auto space-y-4">
           <div className="text-center lg:hidden mb-4">
             <Link to="/" className="inline-block">
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-black">
-                SVSU NO-DUES
+              <span className="font-heading font-extrabold text-2xl tracking-tight text-black uppercase">
+                {APP_NAME}
               </span>
             </Link>
-            <p className="text-xs text-zinc-500 mt-1">Digital University Clearance Portal</p>
+            <p className="text-xs text-zinc-500 mt-1">{TAGLINE}</p>
           </div>
 
           {/* Optional notice banner (e.g. redirected from /signup) */}

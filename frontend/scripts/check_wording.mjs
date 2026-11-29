@@ -16,6 +16,8 @@ const FORBIDDEN_RULES = [
   { name: 'shadcn', regex: /shadcn/i },
   { name: 'React 19', regex: /React\s*19/i },
   { name: 'synthetic', regex: /synthetic/i },
+  { name: 'SVSU', regex: /\bSVSU\b/, exemptSvsuDomain: true },
+  { name: 'SVSU No-Dues', regex: /SVSU\s*No[- ]?Dues/i, exemptSvsuDomain: true },
 ]
 
 function collectFiles(dir, fileList = []) {
@@ -65,7 +67,8 @@ for (const filePath of filesToScan) {
     }
 
     for (const rule of FORBIDDEN_RULES) {
-      if (rule.regex.test(line)) {
+      const targetLine = rule.exemptSvsuDomain ? line.replace(/svsu\.ac\.in/g, '') : line
+      if (rule.regex.test(targetLine)) {
         const relPath = path.relative(frontendRoot, filePath).replace(/\\/g, '/')
         console.error(
           `[check:wording] VIOLATION: Forbidden term "${rule.name}" found at ${relPath}:${i + 1}:\n    ${line.trim()}`
@@ -81,7 +84,7 @@ if (violationsCount > 0) {
   process.exit(1)
 } else {
   console.log(
-    `[check:wording] PASSED: No forbidden wording (demo, FastAPI, Tailwind, shadcn, React 19, synthetic) across ${scannedFilesCount} files in src/ and index.html.`
+    `[check:wording] PASSED: No forbidden wording (demo, FastAPI, Tailwind, shadcn, React 19, synthetic, SVSU, SVSU No-Dues) across ${scannedFilesCount} files in src/ and index.html.`
   )
   process.exit(0)
 }

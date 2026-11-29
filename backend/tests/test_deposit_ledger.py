@@ -150,7 +150,7 @@ def test_deposit_ledger_template_csv(client: TestClient, db_session: Session):
     reader = list(csv.reader(io.StringIO(res.text)))
     assert len(reader) >= 2
     assert [c.strip() for c in reader[0]] == ["registration_number", "deposit_amount"]
-    assert reader[1][0].strip() == "2026SVSU0001"
+    assert reader[1][0].strip() == "STU2024001"
     assert Decimal(reader[1][1].strip()) == Decimal("5000.00")
 
 

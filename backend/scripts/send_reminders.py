@@ -106,7 +106,7 @@ def process_reminders(session=None) -> int:
                 queue_email(
                     session=local_session,
                     to_email=officer.email,
-                    subject="SVSU No-Dues Clearance: Daily Pending Digest",
+                    subject="Student No Dues: Daily Pending Digest",
                     body=(
                         f"Dear Officer,\n\n"
                         f"You have {total_pending} clearance request(s) awaiting review across your assigned office(s) "
@@ -114,7 +114,7 @@ def process_reminders(session=None) -> int:
                         f"{offices_lines}\n\n"
                         f"Please review the pending queue:\n"
                         f"{settings.FRONTEND_BASE_URL}/department/queue\n\n"
-                        f"Regards,\nSVSU No-Dues Clearance Team"
+                        f"Regards,\nStudent No Dues Team"
                     ),
                     kind="digest_reminder",
                 )
@@ -167,7 +167,7 @@ def process_reminders(session=None) -> int:
                 queue_email(
                     session=local_session,
                     to_email=hod.email,
-                    subject="SVSU No-Dues Clearance: Daily Pending HoD Review Digest",
+                    subject="Student No Dues: Daily Pending HoD Review Digest",
                     body=(
                         f"Dear Head of Department,\n\n"
                         f"You have {total_pending} clearance request(s) awaiting your final HoD review "
@@ -175,7 +175,7 @@ def process_reminders(session=None) -> int:
                         f"{offices_lines}\n\n"
                         f"Please review the pending queue:\n"
                         f"{settings.FRONTEND_BASE_URL}/hod/queue\n\n"
-                        f"Regards,\nSVSU No-Dues Clearance Team"
+                        f"Regards,\nStudent No Dues Team"
                     ),
                     kind="digest_reminder",
                 )
@@ -198,14 +198,14 @@ def process_reminders(session=None) -> int:
                 queue_email(
                     session=local_session,
                     to_email=student_email,
-                    subject="SVSU No-Dues Clearance: Action Required on Your Request",
+                    subject="Student No Dues: Action Required on Your Request",
                     body=(
                         f"Dear Student,\n\n"
                         f"Your clearance request requires your attention and has had rejections pending "
                         f"for more than {settings.REMINDER_AFTER_DAYS} day(s).\n\n"
                         f"Please review the rejection remarks and resubmit your request:\n"
                         f"{settings.FRONTEND_BASE_URL}/student\n\n"
-                        f"Regards,\nSVSU No-Dues Clearance Team"
+                        f"Regards,\nStudent No Dues Team"
                     ),
                     kind="rejection_reminder",
                     related_request_id=req.id,

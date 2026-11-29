@@ -278,7 +278,26 @@ After deploying the Docker container with migration 0012 to Render:
 
 ---
 
-## 13. Rollback Procedure
+## 13. Migration 0014: SLA Clock, HoD Queries, Monitor, Timeline & Bulk Approval
+
+> [!IMPORTANT]
+> **Take a pg_dump backup before deploying this migration**:
+> ```bash
+> pg_dump "postgresql://user:password@neon-host/dbname?sslmode=require" -F c -b -v -f nodues_backup_before_0014.dump
+> ```
+> Migration `0014_sla_queries_monitor_bulk` adds and backfills `department_approvals.pending_since` (`NOT NULL`), creates index `ix_department_approvals_pending_since`, and creates the `hod_queries` table (`hod_query_status` enum + partial unique index `uq_hod_queries_open_approval`). Ensure `OFFICE_RESPONSE_SLA_HOURS=24` (or desired SLA hours) is configured if overriding the default.
+
+### Post-Deploy Verification:
+- [ ] Verify migration head: `DATABASE_URL="..." uv run --project backend alembic current` reports `0014_sla_queries_monitor_bulk (head)`.
+- [ ] Verify `pending_since` backfill: confirm zero `NULL` values exist in `department_approvals.pending_since`.
+- [ ] Verify HoD Monitor (`GET /hod/monitor`): returns `summary`, `office_stats`, `programme_options`, and active request items scoped to the HoD's academic department.
+- [ ] Verify HoD & Officer Queue updates (`GET /hod/queue` & `GET /department/queue`): accept `?programme_id=` and `?page_size=200` and return `programme_options`.
+- [ ] Verify HoD Queries & Timeline (`POST /hod/approvals/{id}/queries`, `GET /hod/queries`, `GET /department/queries`, `GET /hod/requests/{id}/timeline`): check status codes, outbox queuing, and zero bank details exposure.
+- [ ] Verify Bulk Approvals (`POST /hod/requests/bulk-decision`, `POST /department/approvals/bulk-decision`): verify per-item transaction outcomes and audit entries.
+
+---
+
+## 14. Rollback Procedure
 
 If a deployed version causes errors:
 1. In Render Dashboard -> `nodues-backend` -> **Deploys**.

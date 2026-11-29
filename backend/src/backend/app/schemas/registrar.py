@@ -1,4 +1,4 @@
-"""Pydantic schemas for registrar & accounts refund management."""
+﻿"""Pydantic schemas for registrar & accounts refund management."""
 import enum
 from datetime import datetime, date, timezone
 from decimal import Decimal
@@ -157,7 +157,7 @@ class MarkRefundProcessedRequest(BaseModel):
         max_length=40,
         pattern=r"^[a-zA-Z0-9\-_]{6,40}$",
         description="Official bank payment reference (6 to 40 letters, digits, hyphens, and underscores)",
-        examples=["NEFT-SVSU-20261108-001"],
+        examples=["NEFT-TXN-20261108-001"],
     )
     paid_on: date = Field(
         default_factory=lambda: datetime.now(timezone.utc).date(),
@@ -170,7 +170,7 @@ class MarkRefundProcessedRequest(BaseModel):
 class MarkRefundProcessedResponse(BaseModel):
     """Response after marking refund as processed."""
     request_id: int = Field(..., description="Clearance request ID", examples=[1])
-    payment_reference: str = Field(..., description="Recorded payment reference", examples=["NEFT-SVSU-20261108-001"])
+    payment_reference: str = Field(..., description="Recorded payment reference", examples=["NEFT-TXN-20261108-001"])
     refund_status: str = Field(..., description="Updated refund status", examples=["PROCESSED"])
     paid_on: date | None = Field(None, description="Disbursement date")
     payment_mode: str | None = Field(None, description="Payment mode")

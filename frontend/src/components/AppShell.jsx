@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/auth/AuthContext'
 import { departmentApi } from '@/api/department'
+import { APP_NAME, FOOTER_DISCLAIMER } from '@/config/brand'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -94,7 +95,12 @@ export function AppShell({ children }) {
                 : []),
             ]
           : []),
-        ...(isHod ? [{ label: 'HoD Approvals', path: '/hod' }] : []),
+        ...(isHod
+          ? [
+              { label: 'HoD Approvals', path: '/hod' },
+              { label: 'SLA Monitor', path: '/hod/monitor' },
+            ]
+          : []),
         ...(isRegistrar ? [{ label: 'Refunds & Accounts', path: '/registrar' }] : []),
         ...(isAdmin
           ? [
@@ -125,8 +131,8 @@ export function AppShell({ children }) {
           {/* Brand Wordmark */}
           <div className="flex items-center gap-6">
             <Link to="/" className="flex items-center gap-2">
-              <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-black">
-                SVSU NO-DUES
+              <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-black uppercase">
+                {APP_NAME}
               </span>
             </Link>
 
@@ -282,8 +288,8 @@ export function AppShell({ children }) {
               </SheetTrigger>
               <SheetContent side="right" className="w-72 bg-white p-6">
                 <SheetHeader className="text-left border-b border-zinc-100 pb-4 mb-4">
-                  <SheetTitle className="font-heading font-bold text-lg text-black">
-                    SVSU NO-DUES
+                  <SheetTitle className="font-heading font-bold text-lg text-black uppercase">
+                    {APP_NAME}
                   </SheetTitle>
                   {user && (
                     <div className="mt-2 space-y-1">
@@ -405,7 +411,7 @@ export function AppShell({ children }) {
       {/* Minimal Footer */}
       <footer className="border-t border-border bg-white py-6">
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© 2026 Shri Vishwakarma Skill University</p>
+          <p>{FOOTER_DISCLAIMER}</p>
           <div className="flex items-center gap-4">
             <Link to="/help" className="hover:text-foreground underline underline-offset-4">
               Help & Guide
@@ -426,7 +432,7 @@ export function AppShell({ children }) {
               Sign out of your session?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-xs text-muted-foreground">
-              You will be signed out of your SVSU clearance account on this device. Any unsubmitted changes will not be saved.
+              You will be signed out of your {APP_NAME} account on this device. Any unsubmitted changes will not be saved.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

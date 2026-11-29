@@ -1,4 +1,4 @@
-"""PDF generation service for official No-Dues Clearance Certificates using ReportLab and qrcode."""
+"""PDF generation service for No-Dues Clearance Certificates using ReportLab and qrcode."""
 import io
 from datetime import datetime
 import qrcode
@@ -28,17 +28,19 @@ def generate_clearance_certificate_pdf(
     approvals_data: list[tuple[str, str, str]],  # (dept_name, status, date_str)
     hod_name: str,
     verify_url: str,
+    app_name: str = "Student No Dues",
+    footer_note: str = "",
 ) -> bytes:
     """
-    Generates a professional clearance certificate PDF document on demand.
+    Generates a clearance certificate PDF document on demand.
     Contains:
-    - University title & Faculty header
+    - App name & university header
     - Student credentials (Name, Reg No, Programme, Department)
     - Certificate UUID & Issue Date
     - Department clearance sign-off table
     - Chairperson / HoD authorization footer
     - Verification QR code pointing to public verification URL
-    - Disclaimer note
+    - Optional footer note (pilot / disclaimer)
     """
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
@@ -106,11 +108,13 @@ def generate_clearance_certificate_pdf(
     story = []
 
     # 1. Header
-    story.append(Paragraph(university_name, title_style))
+    story.append(Paragraph(app_name, title_style))
+    story.append(Spacer(1, 4))
+    story.append(Paragraph(f"For students of {university_name}", subtitle_style))
     story.append(Spacer(1, 4))
     story.append(Paragraph(faculty_name, subtitle_style))
     story.append(Spacer(1, 6))
-    story.append(Paragraph("OFFICIAL NO-DUES CLEARANCE CERTIFICATE", doc_type_style))
+    story.append(Paragraph("NO-DUES CLEARANCE CERTIFICATE", doc_type_style))
     story.append(Spacer(1, 14))
 
     # 2. Student Info & Meta (left: details, right: QR code)
@@ -201,6 +205,10 @@ def generate_clearance_certificate_pdf(
         f"confirms it ({verify_url}). Any unauthorized alteration renders this certificate void."
     )
     story.append(Paragraph(disclaimer_text, footer_note_style))
+
+    if footer_note and footer_note.strip():
+        story.append(Spacer(1, 6))
+        story.append(Paragraph(footer_note.strip(), footer_note_style))
 
     doc.build(story)
     pdf_bytes = buffer.getvalue()

@@ -1,4 +1,4 @@
-# SVSU No-Dues Clearance System — Developer API Guide & System Specification
+﻿# Student No Dues — Developer API Guide & System Specification
 
 Welcome! This guide is the complete contract for frontend engineers and backend operators. Everything is managed through the FastAPI REST API and documented interactively via Swagger UI.
 
@@ -163,7 +163,7 @@ When deployed with `APP_ENV=production`, the application refuses to start and ra
 | `name` | String | Student full name | `Arjun Mehta` |
 | `email` | String | Student university email (institutional domain) | `arjun.mehta@example.edu` |
 | `mobile` | String | Contact mobile number | `9876543210` |
-| `address` | String | Home or correspondence address | `Campus Hostels, SVSU Palwal` |
+| `address` | String | Home or correspondence address | `Campus Hostels, Palwal` |
 | `programme` | String / Int | Programme name or ID (must belong to officer's academic department) | `Bachelor of Technology (B.Tech.) Computer Engineering` |
 | `is_hosteller` | Boolean | `true`/`false`, `1`/`0`, `yes`/`no` (roster baseline) | `true` |
 
@@ -250,10 +250,15 @@ When deployed with `APP_ENV=production`, the application refuses to start and ra
 ### Chairperson / HoD (`/hod`)
 | Method | Path | Allowed Roles | Summary / Purpose |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/hod/queue` | `hod` | Queue of clearance applications in `HOD_REVIEW` across all academic departments headed by the HoD. |
-| `GET` | `/hod/requests/{id}` | `hod` | Detailed clearance dossier with declarations and can_add_departments (accessible if student belongs to any of HoD's academic departments). |
+| `GET` | `/hod/queue` | `hod` | Paginated queue (`{ items, total, page, page_size, programme_options }`) of requests in `HOD_REVIEW` across all academic departments headed by the HoD. Supports `?programme_id=`, `?department_id=`, `?search=`, `?page=`, `?page_size=` (up to 200). |
+| `GET` | `/hod/monitor` | `hod` | Pending clearance & SLA monitor for HoD's academic department(s). Supports `?programme_id=`, `?department_id=`, `?office_id=`, `?overdue_only=`, `?status=` (`SUBMITTED`, `ACTION_NEEDED`, `HOD_REVIEW`), `?search=`, `?page=`, `?page_size=` (up to 200). Returns `summary` counts, `office_stats` (including 30-day `avg_response_hours` and `no_active_officer`), `programme_options`, and pending office details per request. |
+| `GET` | `/hod/requests/{id}` | `hod` | Detailed clearance dossier with declarations, SLA pending clock fields (`pending_since`, `pending_hours`, `overdue`), and `can_add_departments`. |
+| `GET` | `/hod/requests/{id}/timeline` | `hod` | Chronological audit & lifecycle event timeline for a request in HoD's academic department(s). Never exposes bank details. |
 | `POST` | `/hod/requests/{id}/decision` | `hod` | Grants final approval (issues certificate) or rejects with remarks. |
+| `POST` | `/hod/requests/bulk-decision` | `hod` | Bulk-approves 1 to 200 unique `request_ids` (`decision: "APPROVED"`, optional `remarks max 500`). Each request runs in its own transaction; unavailable requests are skipped generically. Returns `{ batch_id, requested, approved, skipped, results }`. |
 | `POST` | `/hod/requests/{id}/add-department` | `hod` | Chairperson adds dealing office with mandatory justification. |
+| `POST` | `/hod/approvals/{approval_id}/queries` | `hod` | Sends an HoD query (5–500 chars) to a `PENDING` office approval (scope 404, 1 OPEN query max / 12-hour cooldown 409, max 30/hour 429). Queues outbox emails to active office officers. |
+| `GET` | `/hod/queries` | `hod` | Lists queries (`?status=`, `?page=`, `?page_size=`) for students in HoD's academic department(s) with student, office, age, and replies. |
 
 ### Registrar / Accounts (`/registrar`)
 | Method | Path | Allowed Roles | Summary / Purpose |
@@ -285,11 +290,15 @@ When deployed with `APP_ENV=production`, the application refuses to start and ra
 ### Department Officers (`/department`)
 | Method | Path | Allowed Roles | Summary / Purpose |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/department/queue` | `dept_officer` | Paginated queue of clearance tasks across all offices assigned to officer (automatically excludes `CANCELLED` requests). Supports optional query filter `?department_id=X` (returns 404 if not assigned to officer). Response includes `office_counts: list[OfficePendingCount]` (`department_id`, `department_name`, `pending`) across all assigned offices. Queue items include `department_id`, `department_name`, `declared_is_hosteller` (bool, scoped only to Hostel office, else null) and `others_note` (scoped strictly to additional-facility offices on request, else null). |
-| `POST` | `/department/approvals/{id}/decision` | `dept_officer` | Submits approval or rejection decision for an approval belonging to any of officer's assigned departments. |
+| `GET` | `/department/queue` | `dept_officer` | Paginated queue across assigned offices (excludes `CANCELLED`). Supports `?department_id=X`, `?programme_id=`, `?status=`, `?search=`, `?page=`, `?page_size=` (up to 200), `?limit=`, `?offset=`. Includes `open_query_count`, `office_counts`, `programme_options`, and per-item `pending_since`, `pending_hours`, `overdue`, and `open_queries`. |
+| `POST` | `/department/approvals/{id}/decision` | `dept_officer` | Submits approval or rejection decision for an approval belonging to any of officer's assigned departments. Automatically closes any OPEN or ANSWERED HoD query on the approval (`close_reason="decided"`). |
+| `POST` | `/department/approvals/bulk-decision` | `dept_officer` | Bulk-approves 1 to 200 unique `approval_ids` (`decision: "APPROVED"`, optional `remarks max 500`). Runs per-approval transactions, auto-closes queries, and returns `{ batch_id, requested, approved, skipped, results }`. |
+| `GET` | `/department/queries` | `dept_officer` | Lists HoD queries targeting officer's offices (defaults to `?status=OPEN`). |
+| `POST` | `/department/queries/{id}/reply` | `dept_officer` | Replies (5–500 chars) to an OPEN HoD query in officer's office, setting status `ANSWERED` and queuing outbox email to HoD. |
 | `POST` | `/department/requests/{id}/add-department` | `dept_officer` (acad) | Adds dealing office with mandatory justification. |
 | `POST` | `/department/requests/{id}/cancel` | `dept_officer` (acad) | Cancels clearance request of own student with mandatory reason (forbidden if `CLEARED` or `REFUND_VERIFIED`). |
-| `GET` | `/department/requests/{id}` | `dept_officer` (any assigned) | Clearance dossier for a request. If officer is assigned to student's academic department, returns full dossier (roster, approvals snapshot, audit log, can_add_departments). If officer is assigned strictly to service offices on the request, returns limited dossier scoped across all their assigned offices on the request. |
+| `GET` | `/department/requests/{id}` | `dept_officer` (any assigned) | Clearance dossier for a request (includes SLA pending clock fields on approvals). |
+| `GET` | `/department/requests/{id}/timeline` | `dept_officer` (acad) | Chronological audit & lifecycle event timeline for own department student's request. Never exposes bank details. |
 | `GET` | `/department/roster/template.csv` | `dept_officer` (acad) | Downloads roster CSV template. |
 | `POST` | `/department/roster/upload` | `dept_officer` (acad) | Uploads student roster for officer's programmes. |
 | `POST` | `/department/roster` | `dept_officer` (acad) | Adds single student to roster. |
@@ -332,6 +341,7 @@ When deployed with `APP_ENV=production`, the application refuses to start and ra
 | `POST` | `/admin/users/{id}/reset-password` | `admin` | Generates new one-time temporary password (sets `must_change_password=True`). |
 | `PATCH` | `/admin/users/{id}/active` | `admin` | Toggles account active status. |
 | `POST` | `/admin/requests/{id}/cancel` | `admin` | Cancels clearance request with mandatory reason (forbidden if `CLEARED` or `REFUND_VERIFIED`). |
+| `GET` | `/admin/requests/{id}/timeline` | `admin` | Chronological audit & lifecycle event timeline for any clearance request. Never exposes bank details. |
 | `POST` | `/admin/roster/upload` | `admin` | Global roster CSV upload fallback. |
 | `GET` | `/admin/roster` | `admin` | Global roster search fallback. |
 | `PATCH` | `/admin/roster/{id}` | `admin` | Global roster row edit fallback. |

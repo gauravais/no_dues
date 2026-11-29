@@ -6,6 +6,8 @@ import { useAuth } from '@/auth/AuthContext'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { AppShell } from '@/components/AppShell'
 import { StatusBadge } from '@/components/StatusBadge'
+import { Timeline } from '@/components/Timeline'
+import { formatDateTimeIST, formatDurationHours, getPendingHours, getSlaVisualState } from '@/lib/time'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -52,6 +54,7 @@ import {
   CheckCircle2,
   RotateCw,
   ShieldCheck,
+  Clock,
 } from 'lucide-react'
 
 export function OfficerRequestDetailPage() {
@@ -90,6 +93,12 @@ export function OfficerRequestDetailPage() {
     enabled: Boolean(id),
   })
 
+  const timelineQuery = useQuery({
+    queryKey: ['department', 'request', id, 'timeline'],
+    queryFn: () => departmentApi.getRequestTimeline(Number(id)),
+    enabled: Boolean(id && detail && !detail.is_limited_view),
+  })
+
   // Submit Decision Mutation
   const decisionMutation = useMutation({
     mutationFn: ({ approvalId, decision, remarks }) =>
@@ -103,7 +112,9 @@ export function OfficerRequestDetailPage() {
       setDecisionModalOpen(false)
       setSelectedApproval(null)
       queryClient.invalidateQueries({ queryKey: ['department', 'request', id] })
+      queryClient.invalidateQueries({ queryKey: ['department', 'request', id, 'timeline'] })
       queryClient.invalidateQueries({ queryKey: ['department', 'queue'] })
+      queryClient.invalidateQueries({ queryKey: ['department', 'queries'] })
     },
     onError: (err) => {
       const msg = err.response?.data?.detail || 'Failed to submit clearance decision.'
@@ -453,6 +464,22 @@ export function OfficerRequestDetailPage() {
 
                     <div className="flex items-center gap-2 flex-wrap">
                       <StatusBadge status={app.status} size="sm" />
+                      {app.status === 'PENDING' && (() => {
+                        const pendingHours = getPendingHours(app)
+                        if (pendingHours == null) return null
+                        const sla = getSlaVisualState({ pendingHours, overdue: app.overdue })
+                        return (
+                          <div className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium ${sla.chipClass}`}>
+                            {sla.tier === 'overdue' ? (
+                              <AlertTriangle className="w-3 h-3 shrink-0" />
+                            ) : (
+                              <Clock className="w-3 h-3 shrink-0" />
+                            )}
+                            <span>Waiting {formatDurationHours(pendingHours)}</span>
+                            {sla.tier === 'overdue' && <span>(Overdue)</span>}
+                          </div>
+                        )
+                      })()}
                       {app.status === 'PENDING' ? (
                         <div className="flex items-center gap-1.5">
                           <Button
@@ -627,7 +654,24 @@ export function OfficerRequestDetailPage() {
                     </TableCell>
 
                     <TableCell className="py-3.5">
-                      <StatusBadge status={app.status} size="sm" />
+                      <div className="space-y-1">
+                        <StatusBadge status={app.status} size="sm" />
+                        {app.status === 'PENDING' && (() => {
+                          const pendingHours = getPendingHours(app)
+                          if (pendingHours == null) return null
+                          const sla = getSlaVisualState({ pendingHours, overdue: app.overdue })
+                          return (
+                            <div className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium ${sla.chipClass}`}>
+                              {sla.tier === 'overdue' ? (
+                                <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
+                              ) : (
+                                <Clock className="w-2.5 h-2.5 shrink-0" />
+                              )}
+                              <span>Waiting {formatDurationHours(pendingHours)}</span>
+                            </div>
+                          )
+                        })()}
+                      </div>
                     </TableCell>
 
                     <TableCell className="py-3.5 max-w-xs text-xs space-y-1">
@@ -654,7 +698,7 @@ export function OfficerRequestDetailPage() {
                           <span className="text-zinc-400 italic">Pending officer</span>
                         )}
                         <span className="text-[10px] text-zinc-400 font-mono">
-                          {app.decided_at ? new Date(app.decided_at).toLocaleDateString() : '—'}
+                          {app.decided_at ? formatDateTimeIST(app.decided_at) : '—'}
                         </span>
                       </div>
                     </TableCell>
@@ -677,6 +721,30 @@ export function OfficerRequestDetailPage() {
             </Table>
           </div>
         </div>
+
+        {!detail.is_limited_view && (
+          <div className="rounded-xl border border-border bg-white shadow-card overflow-hidden">
+            <div className="px-6 py-4 border-b border-border bg-zinc-50/60 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-zinc-600" />
+              <div>
+                <h2 className="font-heading text-base font-bold text-zinc-950">
+                  Clearance Lifecycle Timeline
+                </h2>
+                <p className="text-xs text-zinc-500">
+                  Chronological history of submissions, office decisions, queries, and updates (Asia/Kolkata).
+                </p>
+              </div>
+            </div>
+            <div className="p-6">
+              <Timeline
+                events={timelineQuery.data?.events || []}
+                isLoading={timelineQuery.isLoading}
+                isError={timelineQuery.isError}
+                onRetry={timelineQuery.refetch}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Dialog: Add Office */}
@@ -850,6 +918,10 @@ export function OfficerRequestDetailPage() {
                     {selectedApproval.department_name}
                   </span>
                 </div>
+
+                <p className="text-[11px] text-zinc-500">
+                  Submitting a decision automatically closes any open or answered question from your Head of Department for this approval.
+                </p>
 
                 {/* Decision Selection: Approve vs Reject */}
                 <div className="space-y-2">

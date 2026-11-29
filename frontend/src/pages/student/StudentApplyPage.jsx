@@ -658,7 +658,7 @@ export function StudentApplyPage() {
                       id="bankAddress"
                       value={bankForm.bankAddress}
                       onChange={(e) => setBankForm({ ...bankForm, bankAddress: e.target.value })}
-                      placeholder="e.g. State Bank of India, SVSU Campus Branch, Palwal"
+                      placeholder="e.g. State Bank of India, Palwal Branch"
                       required
                     />
                   </div>

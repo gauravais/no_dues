@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import { APP_NAME } from '@/config/brand'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -258,7 +259,7 @@ export function CsvUpload({
 
         <CardFooter className="p-6 pt-0 border-t border-zinc-100 flex items-center justify-between">
           <span className="text-xs text-zinc-400">
-            Shri Vishwakarma Skill University • Batch Processing
+            {APP_NAME} • Batch Processing
           </span>
           <Button
             size="sm"

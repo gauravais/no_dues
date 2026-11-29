@@ -10,8 +10,15 @@ export const departmentApi = {
    * @param {number} [params.limit=50]
    * @param {number} [params.offset=0]
    */
-  async getQueue({ status, search, departmentId, limit = 50, offset = 0 } = {}) {
-    const params = { limit, offset }
+  async getQueue({ status, search, departmentId, programmeId, page, pageSize, limit = 50, offset = 0 } = {}) {
+    const params = {}
+    if (page !== undefined && pageSize !== undefined) {
+      params.page = page
+      params.page_size = pageSize
+    } else {
+      params.limit = limit
+      params.offset = offset
+    }
     if (status) {
       params.status = status
     }
@@ -21,7 +28,56 @@ export const departmentApi = {
     if (departmentId !== undefined && departmentId !== null && departmentId !== 'ALL') {
       params.department_id = Number(departmentId)
     }
+    if (programmeId !== undefined && programmeId !== null && programmeId !== 'ALL') {
+      params.programme_id = Number(programmeId)
+    }
     const response = await api.get('/department/queue', { params })
+    return response.data
+  },
+
+  /**
+   * List HoD queries targeting the officer's assigned offices
+   */
+  async getQueries({ status = 'OPEN' } = {}) {
+    const params = {}
+    if (status && status !== 'ALL') {
+      params.status = status
+    }
+    const response = await api.get('/department/queries', { params })
+    return response.data
+  },
+
+  /**
+   * Reply to an OPEN HoD query targeting the officer's office
+   * @param {number} queryId
+   * @param {{ message: string }} data
+   */
+  async replyQuery(queryId, { message }) {
+    const response = await api.post(`/department/queries/${queryId}/reply`, {
+      message: message.trim(),
+    })
+    return response.data
+  },
+
+  /**
+   * Bulk-approve up to 200 PENDING approvals assigned to this officer
+   * @param {{ approvalIds: number[], remarks?: string | null }} data
+   */
+  async bulkApproveApprovals({ approvalIds, remarks }) {
+    const response = await api.post('/department/approvals/bulk-decision', {
+      approval_ids: approvalIds,
+      decision: 'APPROVED',
+      remarks: remarks?.trim() || null,
+    })
+    return response.data
+  },
+
+  /**
+   * Get chronological lifecycle timeline for a request in academic officer's own department
+   * @param {number} requestId
+   */
+  async getRequestTimeline(requestId) {
+    const response = await api.get(`/department/requests/${requestId}/timeline`)
     return response.data
   },
 

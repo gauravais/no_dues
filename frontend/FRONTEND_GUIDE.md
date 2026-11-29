@@ -1,6 +1,6 @@
-# Frontend Architecture & Developer Guide — SVSU No-Dues Clearance System
+# Frontend Architecture & Developer Guide — Student No Dues
 
-This guide outlines the frontend architecture, design system, component hierarchy, state management, and API integration rules for the **Shri Vishwakarma Skill University (SVSU) No-Dues Clearance System**.
+This guide outlines the frontend architecture, design system, component hierarchy, state management, and API integration rules for **Student No Dues** (a student-built no-dues clearance pilot for students of Shri Vishwakarma Skill University; not an official university system).
 
 ---
 
@@ -427,11 +427,11 @@ Content-Security-Policy:
 
 ### B. Wording Governance & Build-Time Audits
 - **Zero Tech-Stack Mentions in User UI**: Mentions of frameworks (FastAPI, React 19, Tailwind CSS, shadcn/ui, Vite, PostgreSQL, etc.) are strictly prohibited across all user-facing text, page titles, meta tags, and tooltips.
-- **Standardized University Footer**: All public and authenticated layouts render the clean copyright:
-  > *"© 2026 Shri Vishwakarma Skill University"*
+- **Standardized Pilot Footer**: All public and authenticated layouts render the clean disclaimer:
+  > *"Student capstone pilot project. Not an official university system."*
 - **Automated Verification in `npm run build`**:
   1. `npm run check:leaks`: Rejects bundles in `dist/` containing forbidden development identifiers (`example.edu`, `DEMO2026`, `dev_otp`).
-  2. `npm run check:wording`: Scans all files in `src/` and `index.html` for forbidden terms (`demo`, `FastAPI`, `Tailwind`, `shadcn`, `React 19`, `synthetic`), allowing exemptions only when explicitly annotated with `wording-ok`.
+  2. `npm run check:wording`: Scans all files in `src/` and `index.html` for forbidden terms (`demo`, `FastAPI`, `Tailwind`, `shadcn`, `React 19`, `synthetic`, `SVSU`, `SVSU No-Dues`, with exemption for lowercase `svsu.ac.in`), allowing line/file exemptions only when explicitly annotated with `wording-ok`.
   3. `npm run check:contract`: Verifies 100% frontend API client alignment against the OpenAPI contract.
 
 ---
@@ -531,6 +531,27 @@ The frontend completes the full post-clearance security deposit refund lifecycle
   - Positioned adjacent to the payment form with the explicit guideline: *"Hint: Reveal only when you are about to pay."* Auto-vanishes after 30 seconds with no client-side caching.
 - **Comprehensive Audit Timeline**:
   - Displays complete historical record: verification timestamp and officer name, accounts note, payment date and mode, transaction reference, failure reasons, student confirmation, and reported issues with resolution timestamps.
+
+---
+
+## 12. SLA Monitor, HoD Queries, Timeline & Bulk Approval
+
+- **First-Login Cache & Role Isolation (`AuthContext.jsx`, `LoginPage.jsx`, `SignupPage.jsx`)**:
+  - `login()` clears TanStack Query cache (`queryClient.clear()`) and awaits fresh `GET /auth/me` before setting auth state and resolving, eliminating transient 403 `/forbidden` redirects on first sign-in.
+  - `logout()` clears TanStack Query cache along with storage tokens.
+  - `LoginPage.jsx` validates `location.state.from` against the signed-in user's role before redirecting (falling back to the role's default dashboard).
+- **Time Formatting & SLA Helpers (`src/lib/time.js`)**:
+  - Renders dates and times in `Asia/Kolkata` (`formatDateTimeIST`), human durations (`"2 days 3 h"`, `"5 h"`, `"< 1 h"`), and computes SLA visual tiers (neutral under 75% SLA, amber from 75%, red when `overdue` is true).
+- **Reusable `<Timeline />` (`src/components/Timeline.jsx`)**:
+  - Vertical timeline component with event-type icons, `Asia/Kolkata` timestamps, actor (`"recorded by the system"` fallback), office badge, remarks, and details; mounted in `HodMonitorPage.jsx` expanded rows, `HodRequestDetailPage.jsx`, and `OfficerRequestDetailPage.jsx` (when `!is_limited_view`).
+- **HoD Monitor & Questions (`HodMonitorPage.jsx`, `/hod/monitor`)**:
+  - Top 4 summary KPI cards, clickable `Offices Overview` table (`office_stats`), filters (search, course, office, status, `overdue_only`, pagination up to 200), pending office chips (`"No officer assigned"`, `"Ask why"`, open/answered badges), `"Ask why"` modal with `5–500` char validation and clear 409/429 error messaging, `"My questions"` tab, and expandable row timeline.
+- **HoD & Officer Bulk Approval (`HodQueuePage.jsx`, `OfficerQueuePage.jsx`)**:
+  - Consumes paginated responses with `programme_options` course filters, `"Select all on this page"` and `"Select all matching"` (up to 200 with `"First 200 selected, repeat for the rest"` warning), confirmation modal with breakdown + `"I have reviewed these requests"` checkbox, and result modal reporting approved/skipped counts and per-item reasons.
+  - `OfficerQueuePage.jsx` additionally renders `"N questions from your Head of Department"`, Reply modal (`5–500` chars), row query badges, waiting duration chips, and an auto-close note when deciding.
+- **Student Waiting Duration (`StudentDashboard.jsx`)**:
+  - Displays `"Waiting for X h"` (with overdue marker when overdue) on each `PENDING` approval card.
+
 
 
 

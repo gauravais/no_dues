@@ -11,6 +11,7 @@ from sqlalchemy import select, func, or_
 from sqlalchemy.orm import joinedload, selectinload
 
 from backend.app.api.deps import SessionDep, require_roles, require_academic_officer
+from backend.app.api.formatters import format_approval_item, format_hod_query_item
 from backend.app.core.config import settings
 from backend.app.core.security import normalize_email
 from backend.app.models.user import User, UserRole
@@ -19,6 +20,8 @@ from backend.app.models.clearance import (
     ClearanceStatus,
     DepartmentApproval,
     ApprovalStatus,
+    HodQuery,
+    HodQueryStatus,
 )
 from backend.app.models.university import (
     Department,
@@ -32,6 +35,8 @@ from backend.app.models.audit import AuditLog
 from backend.app.schemas.workflow import (
     DepartmentQueueResponse,
     DepartmentQueueItem,
+    DepartmentQueueQuerySummary,
+    ProgrammeOption,
     OfficePendingCount,
     DecisionRequest,
     DepartmentApprovalItem,
@@ -40,6 +45,13 @@ from backend.app.schemas.workflow import (
     DepartmentResponse,
     StaffCancelRequest,
     CancelResponse,
+    OfficerBulkDecisionRequest,
+    OfficerBulkDecisionResponse,
+    HodQueryItem,
+    HodQueryListResponse,
+    HodQueryReplyRequest,
+    RequestTimelineResponse,
+    TimelineEventItem,
 )
 from backend.app.schemas.admin import (
     RosterUploadResponse,
@@ -67,6 +79,7 @@ from backend.app.services.exceptions import (
     WorkflowBadRequestError,
     WorkflowForbiddenError,
 )
+from backend.app.services import workflow as workflow_svc
 from backend.app.services.workflow import (
     decide_approval,
     add_office_to_request,
@@ -75,6 +88,10 @@ from backend.app.services.workflow import (
     user_academic_department_ids,
     active_officers_for,
     get_user_departments,
+    compute_pending_metrics,
+    officer_bulk_decide,
+    reply_hod_query,
+    build_request_timeline,
 )
 
 EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -142,9 +159,12 @@ def get_department_queue(
     db: SessionDep,
     current_user: User = Depends(require_officer),
     department_id: int | None = Query(None, description="Filter queue to a specific assigned office"),
+    programme_id: int | None = Query(None, description="Filter queue to a specific student programme"),
     approval_status: ApprovalStatus | None = Query(None, alias="status", description="Filter by approval status"),
     search: str | None = Query(None, description="Search by student name or registration number"),
-    limit: int = Query(50, ge=1, le=100, description="Page limit"),
+    page: int | None = Query(None, ge=1, description="1-indexed page number (overrides offset)"),
+    page_size: int | None = Query(None, ge=1, le=200, description="Page size up to 200 (overrides limit)"),
+    limit: int = Query(50, ge=1, le=200, description="Page limit (up to 200)"),
     offset: int = Query(0, ge=0, description="Page offset"),
 ) -> DepartmentQueueResponse:
     officer_dept_ids = user_department_ids(current_user, db)
@@ -164,7 +184,11 @@ def get_department_queue(
     else:
         target_dept_ids = list(officer_dept_ids)
 
-    base_query = (
+    effective_limit = page_size if page_size is not None else limit
+    effective_offset = (page - 1) * effective_limit if page is not None else offset
+    effective_page = page if page is not None else (effective_offset // effective_limit) + 1
+
+    scope_query = (
         select(DepartmentApproval)
         .where(
             DepartmentApproval.department_id.in_(target_dept_ids),
@@ -175,16 +199,40 @@ def get_department_queue(
     )
 
     if approval_status is not None:
-        base_query = base_query.where(DepartmentApproval.status == approval_status)
+        scope_query = scope_query.where(DepartmentApproval.status == approval_status)
 
     if search and search.strip():
         search_term = f"%{search.strip()}%"
-        base_query = base_query.where(
+        scope_query = scope_query.where(
             or_(
                 StudentRoster.name.ilike(search_term),
                 StudentRoster.registration_number.ilike(search_term),
             )
         )
+
+    # Programme options with counts for current scope (prior to programme_id filter)
+    prog_subq = scope_query.subquery()
+    prog_rows = db.execute(
+        select(
+            Programme.id,
+            Programme.name,
+            func.count(prog_subq.c.id).label("cnt"),
+        )
+        .select_from(prog_subq)
+        .join(ClearanceRequest, ClearanceRequest.id == prog_subq.c.request_id)
+        .join(StudentRoster, StudentRoster.id == ClearanceRequest.roster_id)
+        .join(Programme, Programme.id == StudentRoster.programme_id)
+        .group_by(Programme.id, Programme.name)
+        .order_by(Programme.name.asc())
+    ).all()
+    programme_options = [
+        ProgrammeOption(id=row.id, name=row.name, count=row.cnt)
+        for row in prog_rows
+    ]
+
+    base_query = scope_query
+    if programme_id is not None:
+        base_query = base_query.where(StudentRoster.programme_id == programme_id)
 
     count_query = select(func.count()).select_from(base_query.subquery())
     total = db.execute(count_query).scalar() or 0
@@ -196,8 +244,8 @@ def get_department_queue(
             joinedload(DepartmentApproval.request).selectinload(ClearanceRequest.declared_lab_courses),
         )
         .order_by(DepartmentApproval.created_at.asc())
-        .offset(offset)
-        .limit(limit)
+        .offset(effective_offset)
+        .limit(effective_limit)
     )
     approvals = db.execute(items_query).scalars().all()
 
@@ -232,6 +280,46 @@ def get_department_queue(
         for d in all_officer_depts
     ]
 
+    # Batch-fetch open HoD queries for the returned approvals + total open_query_count in target scope
+    approval_ids = [a.id for a in approvals]
+    open_queries_by_approval: dict[int, list[DepartmentQueueQuerySummary]] = {}
+    if approval_ids:
+        open_q_rows = db.execute(
+            select(HodQuery)
+            .where(
+                HodQuery.approval_id.in_(approval_ids),
+                HodQuery.status == HodQueryStatus.OPEN,
+            )
+            .options(joinedload(HodQuery.asked_by_user))
+            .order_by(HodQuery.created_at.desc())
+        ).scalars().all()
+        for q in open_q_rows:
+            open_queries_by_approval.setdefault(q.approval_id, []).append(
+                DepartmentQueueQuerySummary(
+                    id=q.id,
+                    message=q.message,
+                    asked_by_name=(
+                        (q.asked_by_user.full_name or q.asked_by_user.email)
+                        if q.asked_by_user
+                        else "Head of Department"
+                    ),
+                    created_at=q.created_at,
+                    status=q.status,
+                )
+            )
+
+    open_query_count = db.execute(
+        select(func.count(HodQuery.id))
+        .join(DepartmentApproval, DepartmentApproval.id == HodQuery.approval_id)
+        .join(ClearanceRequest, ClearanceRequest.id == DepartmentApproval.request_id)
+        .where(
+            DepartmentApproval.department_id.in_(target_dept_ids),
+            ClearanceRequest.status != ClearanceStatus.CANCELLED,
+            HodQuery.status == HodQueryStatus.OPEN,
+        )
+    ).scalar() or 0
+
+    now = workflow_svc._utcnow()
     queue_items = []
     for a in approvals:
         req = a.request
@@ -246,13 +334,13 @@ def get_department_queue(
             if c.lab_department_id == a.department_id
         ] if req else []
 
-        # declared_is_hosteller: a bool, only for the officer's office if it is the hostel office, otherwise null
         is_hostel = (d_obj.applicability == DepartmentApplicability.HOSTELLER_ONLY) if d_obj else False
         declared_hostel = bool(req.declared_is_hosteller) if (is_hostel and req) else None
 
-        # others_note: shown only to additional-facility offices
         is_additional_facility = (d_obj.applicability == DepartmentApplicability.ASSIGNED_ONLY) if d_obj else False
         note = req.others_note if (req and is_additional_facility) else None
+
+        pending_hours, overdue = compute_pending_metrics(a.status, getattr(a, "pending_since", None), now=now)
 
         queue_items.append(
             DepartmentQueueItem(
@@ -269,15 +357,23 @@ def get_department_queue(
                 declared_subjects=declared_subs,
                 declared_is_hosteller=declared_hostel,
                 others_note=note,
+                pending_since=getattr(a, "pending_since", None),
+                pending_hours=pending_hours,
+                overdue=overdue,
+                open_queries=open_queries_by_approval.get(a.id, []),
             )
         )
 
     return DepartmentQueueResponse(
         items=queue_items,
         total=total,
-        limit=limit,
-        offset=offset,
+        limit=effective_limit,
+        offset=effective_offset,
+        page=effective_page,
+        page_size=effective_limit,
+        open_query_count=open_query_count,
         office_counts=office_counts,
+        programme_options=programme_options,
     )
 
 
@@ -313,21 +409,140 @@ def decide_approval_endpoint(
             decision=body.decision,
             remarks=body.remarks,
         )
-        return DepartmentApprovalItem(
-            id=approval.id,
-            department_id=approval.department_id,
-            department_name=approval.department.name if approval.department else f"Department #{approval.department_id}",
-            department_kind=approval.department.kind.value if approval.department else "service",
-            status=approval.status,
-            remarks=approval.remarks,
-            previous_remarks=approval.previous_remarks,
-            decided_at=approval.decided_at,
-            decided_by_name=current_user.full_name or current_user.email,
-            resubmission_count=approval.resubmission_count,
-            added_by_user_id=approval.added_by_user_id,
-            added_by_name=approval.added_by_user.full_name or approval.added_by_user.email if approval.added_by_user else None,
-            added_reason=approval.added_reason,
+        return format_approval_item(approval)
+    except WorkflowNotFoundError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
+    except WorkflowConflictError as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=e.message)
+    except WorkflowBadRequestError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
+
+
+@router.post(
+    "/approvals/bulk-decision",
+    response_model=OfficerBulkDecisionResponse,
+    status_code=status.HTTP_200_OK,
+    operation_id="bulk_decide_department_approvals",
+    summary="Bulk Approve Department Approvals",
+    description=(
+        "Approves a batch of 1 to 200 unique pending approvals belonging to the officer's assigned offices. "
+        "Rejections are never permitted in bulk. Each approval runs in its own transaction; unavailable or "
+        "already-decided approvals are skipped without revealing other departments' data."
+    ),
+    responses={
+        403: {"model": ErrorResponse, "description": "Forbidden for non-officer roles"},
+    },
+)
+def bulk_decide_department_approvals(
+    body: OfficerBulkDecisionRequest,
+    db: SessionDep,
+    current_user: User = Depends(require_officer),
+) -> OfficerBulkDecisionResponse:
+    result = officer_bulk_decide(
+        session=db,
+        officer_user=current_user,
+        approval_ids=body.approval_ids,
+        remarks=body.remarks,
+    )
+    return OfficerBulkDecisionResponse(**result)
+
+
+@router.get(
+    "/queries",
+    response_model=HodQueryListResponse,
+    status_code=status.HTTP_200_OK,
+    operation_id="list_department_hod_queries",
+    summary="List HoD Queries for Officer's Offices",
+    description="Returns HoD queries targeting approvals in the officer's assigned offices (defaults to OPEN queries).",
+    responses={
+        400: {"model": ErrorResponse, "description": "Officer has no department assigned"},
+        403: {"model": ErrorResponse, "description": "Forbidden for non-officer roles"},
+    },
+)
+def list_department_queries(
+    db: SessionDep,
+    current_user: User = Depends(require_officer),
+    query_status: HodQueryStatus | None = Query(HodQueryStatus.OPEN, alias="status", description="Filter by query status (default OPEN)"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+) -> HodQueryListResponse:
+    officer_dept_ids = user_department_ids(current_user, db)
+    if not officer_dept_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Officer user is not associated with any department.",
         )
+
+    base = (
+        select(HodQuery)
+        .join(DepartmentApproval, DepartmentApproval.id == HodQuery.approval_id)
+        .join(ClearanceRequest, ClearanceRequest.id == HodQuery.request_id)
+        .where(
+            DepartmentApproval.department_id.in_(officer_dept_ids),
+            ClearanceRequest.status != ClearanceStatus.CANCELLED,
+        )
+    )
+    if query_status is not None:
+        base = base.where(HodQuery.status == query_status)
+
+    total = db.execute(select(func.count()).select_from(base.subquery())).scalar() or 0
+    rows = db.execute(
+        base.options(
+            joinedload(HodQuery.approval).joinedload(DepartmentApproval.department),
+            joinedload(HodQuery.request).joinedload(ClearanceRequest.roster_entry).joinedload(StudentRoster.programme),
+            joinedload(HodQuery.asked_by_user),
+            joinedload(HodQuery.replied_by_user),
+        )
+        .order_by(HodQuery.created_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).scalars().all()
+
+    now = workflow_svc._utcnow()
+    return HodQueryListResponse(
+        items=[format_hod_query_item(q, now=now) for q in rows],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@router.post(
+    "/queries/{query_id}/reply",
+    response_model=HodQueryItem,
+    status_code=status.HTTP_200_OK,
+    operation_id="reply_to_hod_query",
+    summary="Reply to an Open HoD Query",
+    description=(
+        "Department officer replies to an OPEN HoD query for one of their assigned offices. "
+        "Marks the query ANSWERED and queues an email notification to the HoD."
+    ),
+    responses={
+        400: {"model": ErrorResponse, "description": "Invalid reply message"},
+        403: {"model": ErrorResponse, "description": "Forbidden for non-officer roles"},
+        404: {"model": ErrorResponse, "description": "Query not found or not in officer's office"},
+        409: {"model": ErrorResponse, "description": "Query is no longer open or approval already decided"},
+    },
+)
+def reply_department_query(
+    query_id: int,
+    body: HodQueryReplyRequest,
+    db: SessionDep,
+    current_user: User = Depends(require_officer),
+) -> HodQueryItem:
+    try:
+        q = reply_hod_query(db, current_user, query_id, body.message)
+        loaded = db.execute(
+            select(HodQuery)
+            .where(HodQuery.id == q.id)
+            .options(
+                joinedload(HodQuery.approval).joinedload(DepartmentApproval.department),
+                joinedload(HodQuery.request).joinedload(ClearanceRequest.roster_entry).joinedload(StudentRoster.programme),
+                joinedload(HodQuery.asked_by_user),
+                joinedload(HodQuery.replied_by_user),
+            )
+        ).scalar_one()
+        return format_hod_query_item(loaded)
     except WorkflowNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
     except WorkflowConflictError as e:
@@ -367,21 +582,7 @@ def add_department_by_academic_officer(
             acting_user=current_user,
             reason=body.reason,
         )
-        return DepartmentApprovalItem(
-            id=approval.id,
-            department_id=approval.department_id,
-            department_name=approval.department.name if approval.department else f"Department #{approval.department_id}",
-            department_kind=approval.department.kind.value if approval.department else "service",
-            status=approval.status,
-            remarks=approval.remarks,
-            previous_remarks=approval.previous_remarks,
-            decided_at=approval.decided_at,
-            decided_by_name=None,
-            resubmission_count=approval.resubmission_count,
-            added_by_user_id=approval.added_by_user_id,
-            added_by_name=current_user.full_name or current_user.email,
-            added_reason=approval.added_reason,
-        )
+        return format_approval_item(approval)
     except WorkflowNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
     except WorkflowConflictError as e:
@@ -476,26 +677,7 @@ def get_department_request_detail(
             if d.id not in existing_dept_ids
         ]
 
-        approval_items = [
-            DepartmentApprovalItem(
-                id=a.id,
-                department_id=a.department_id,
-                department_name=a.department.name if a.department else f"Department #{a.department_id}",
-                department_kind=a.department.kind.value if a.department else "service",
-                department_category=a.department.category if a.department else None,
-                department_label=a.department.category_label if a.department else None,
-                status=a.status,
-                remarks=a.remarks,
-                previous_remarks=a.previous_remarks,
-                decided_at=a.decided_at,
-                decided_by_name=a.decided_by_user.full_name or a.decided_by_user.email if a.decided_by_user else None,
-                resubmission_count=a.resubmission_count,
-                added_by_user_id=a.added_by_user_id,
-                added_by_name=a.added_by_user.full_name or a.added_by_user.email if a.added_by_user else None,
-                added_reason=a.added_reason,
-            )
-            for a in (req.approvals or [])
-        ]
+        approval_items = [format_approval_item(a) for a in (req.approvals or [])]
 
         declared_subs = [
             f"{c.code}: {c.name}" if c.code else c.name
@@ -558,26 +740,7 @@ def get_department_request_detail(
     )
     note = req.others_note if has_additional_facility else None
 
-    own_approval_items = [
-        DepartmentApprovalItem(
-            id=a.id,
-            department_id=a.department_id,
-            department_name=a.department.name if a.department else f"Department #{a.department_id}",
-            department_kind=a.department.kind.value if a.department else "service",
-            department_category=a.department.category if a.department else None,
-            department_label=a.department.category_label if a.department else None,
-            status=a.status,
-            remarks=a.remarks,
-            previous_remarks=a.previous_remarks,
-            decided_at=a.decided_at,
-            decided_by_name=a.decided_by_user.full_name or a.decided_by_user.email if a.decided_by_user else None,
-            resubmission_count=a.resubmission_count,
-            added_by_user_id=a.added_by_user_id,
-            added_by_name=a.added_by_user.full_name or a.added_by_user.email if a.added_by_user else None,
-            added_reason=a.added_reason,
-        )
-        for a in own_approvals
-    ]
+    own_approval_items = [format_approval_item(a) for a in own_approvals]
 
     return AcademicRequestDetailResponse(
         request_id=req.id,
@@ -595,6 +758,58 @@ def get_department_request_detail(
         certificate_code=None,
         approvals=own_approval_items,
         can_add_departments=[],
+    )
+
+
+@router.get(
+    "/requests/{request_id}/timeline",
+    response_model=RequestTimelineResponse,
+    status_code=status.HTTP_200_OK,
+    operation_id="get_academic_officer_request_timeline",
+    summary="Get Request Event Timeline (Academic Officer)",
+    description=(
+        "Returns chronological audit and lifecycle events for a clearance request belonging to "
+        "a student in the academic officer's own department(s). Never exposes bank details."
+    ),
+    responses={
+        403: {"model": ErrorResponse, "description": "Forbidden for non-academic officers"},
+        404: {"model": ErrorResponse, "description": "Request not found or outside academic department"},
+    },
+)
+def get_academic_officer_request_timeline(
+    request_id: int,
+    db: SessionDep,
+    current_user: User = Depends(require_academic_officer),
+) -> RequestTimelineResponse:
+    req = db.execute(
+        select(ClearanceRequest)
+        .where(ClearanceRequest.id == request_id)
+        .options(
+            joinedload(ClearanceRequest.roster_entry).joinedload(StudentRoster.programme),
+            joinedload(ClearanceRequest.approvals).joinedload(DepartmentApproval.department),
+            joinedload(ClearanceRequest.certificate),
+            joinedload(ClearanceRequest.refund),
+        )
+    ).unique().scalar_one_or_none()
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Clearance request not found.")
+
+    acad_dept_id = (
+        req.roster_entry.programme.academic_department_id
+        if (req.roster_entry and req.roster_entry.programme)
+        else None
+    )
+    if acad_dept_id not in user_academic_department_ids(current_user, db):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Clearance request not found in your academic department.",
+        )
+
+    events = build_request_timeline(db, req)
+    return RequestTimelineResponse(
+        request_id=req.id,
+        status=req.status,
+        events=[TimelineEventItem(**ev) for ev in events],
     )
 
 

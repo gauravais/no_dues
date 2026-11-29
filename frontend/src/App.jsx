@@ -25,6 +25,7 @@ const OfficerRosterPage = lazy(() => import('@/pages/officer/OfficerRosterPage')
 const OfficerLabCatalogPage = lazy(() => import('@/pages/officer/OfficerLabCatalogPage'))
 const OfficerRequestDetailPage = lazy(() => import('@/pages/officer/OfficerRequestDetailPage'))
 const HodQueuePage = lazy(() => import('@/pages/hod/HodQueuePage'))
+const HodMonitorPage = lazy(() => import('@/pages/hod/HodMonitorPage'))
 const HodRequestDetailPage = lazy(() => import('@/pages/hod/HodRequestDetailPage'))
 const RegistrarRefundPage = lazy(() => import('@/pages/registrar/RegistrarRefundPage'))
 const RegistrarRequestDetailPage = lazy(() => import('@/pages/registrar/RegistrarRequestDetailPage'))
@@ -146,6 +147,14 @@ export default function App() {
                   element={
                     <ProtectedRoute allowedRoles={['hod']}>
                       <HodQueuePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/hod/monitor"
+                  element={
+                    <ProtectedRoute allowedRoles={['hod']}>
+                      <HodMonitorPage />
                     </ProtectedRoute>
                   }
                 />

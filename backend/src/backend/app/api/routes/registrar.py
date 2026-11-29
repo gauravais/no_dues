@@ -1123,7 +1123,7 @@ def reveal_student_bank_details(
 def get_deposit_ledger_template(
     current_user: User = Depends(require_registrar),
 ) -> Response:
-    content = "registration_number,deposit_amount\r\n2026SVSU0001,5000.00\r\n"
+    content = "registration_number,deposit_amount\r\nSTU2024001,5000.00\r\n"
     return Response(
         content=content,
         media_type="text/csv; charset=utf-8",

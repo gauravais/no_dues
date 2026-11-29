@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { authApi } from '@/api/auth'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { AppShell } from '@/components/AppShell'
+import { APP_NAME } from '@/config/brand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -166,7 +167,7 @@ export function ChangePasswordPage() {
                   {mustChangePassword ? 'Set Your New Password' : 'Change Account Password'}
                 </CardTitle>
                 <CardDescription className="text-xs mt-0.5">
-                  Update your credentials for secure access across SVSU No-Dues.
+                  Update your credentials for secure access across {APP_NAME}.
                 </CardDescription>
               </div>
             </div>

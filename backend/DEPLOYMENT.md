@@ -1,4 +1,4 @@
-# SVSU No-Dues Clearance System — Production Deployment & Operator Runbook
+# Student No Dues System — Production Deployment & Operator Runbook
 
 This guide covers production deployment prerequisites, environment variables, database setup, background workers, and operational security procedures for the No-Dues Clearance backend.
 
@@ -172,7 +172,7 @@ University students, staff, and administrators authenticate securely via Google 
 ### A. Create a Google Cloud Project
 1. Open the [Google Cloud Console](https://console.cloud.google.com/).
 2. Click the project dropdown at the top and select **New Project**.
-3. Name the project (e.g. `SVSU No-Dues Clearance`) and select your university organization (`svsu.ac.in`).
+3. Name the project (e.g. `Student No Dues`) and select your university organization (`svsu.ac.in`).
 
 ### B. Configure OAuth Consent Screen
 1. Navigate to **APIs & Services** > **OAuth consent screen**.
@@ -180,7 +180,7 @@ University students, staff, and administrators authenticate securely via Google 
    - **Internal** (*Recommended for university pilot & production*): Available strictly to Google Workspace accounts within `svsu.ac.in`. No app verification is required, and any active university student or staff account can immediately log in without test-user restrictions.
    - **External**: Required only if testing with outside personal `@gmail.com` accounts. In "Testing" mode, it is capped at a strict maximum of 100 manually added test users. Moving to production requires domain verification and Google app review.
 3. Fill in required application details:
-   - App name: `SVSU No-Dues System`
+   - App name: `Student No Dues`
    - User support email: `it.support@svsu.ac.in`
    - Developer contact email: `admin@svsu.ac.in`
 4. **Scopes**: Add standard non-sensitive scopes: `openid`, `.../auth/userinfo.email`, and `.../auth/userinfo.profile`.

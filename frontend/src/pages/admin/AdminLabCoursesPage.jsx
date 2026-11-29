@@ -34,7 +34,7 @@ import {
 } from 'lucide-react'
 
 export function AdminLabCoursesPage() {
-  useDocumentTitle('Master Lab Catalog | SVSU No-Dues')
+  useDocumentTitle('Master Lab Catalog')
   const queryClient = useQueryClient()
 
   const [viewMode, setViewMode] = useState('list') // 'list' or 'upload'

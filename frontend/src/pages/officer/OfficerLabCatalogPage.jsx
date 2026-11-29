@@ -38,7 +38,7 @@ import {
 } from 'lucide-react'
 
 export function OfficerLabCatalogPage() {
-  useDocumentTitle('Academic Lab Catalog | SVSU No-Dues')
+  useDocumentTitle('Academic Lab Catalog')
   const { user } = useAuth()
   const queryClient = useQueryClient()
 

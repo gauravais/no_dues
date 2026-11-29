@@ -64,7 +64,7 @@ const OFFICE_TABS = [
 ]
 
 export function AdminOfficesPage() {
-  useDocumentTitle('University Offices | SVSU No-Dues')
+  useDocumentTitle('University Offices')
   const queryClient = useQueryClient()
 
   // Tabs & Filters
@@ -423,7 +423,7 @@ export function AdminOfficesPage() {
               University Offices & Categories
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-              Manage university clearance offices, staffing assignments, and categories across Shri Vishwakarma Skill University.
+              Manage clearance offices, staffing assignments, and categories for students of Shri Vishwakarma Skill University.
             </p>
           </div>
 

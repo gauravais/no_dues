@@ -5,6 +5,7 @@ from sqlalchemy import select, or_
 from sqlalchemy.orm import joinedload
 
 from backend.app.api.deps import SessionDep, require_roles
+from backend.app.api.formatters import format_approval_item
 from backend.app.core.config import settings
 from backend.app.core.crypto import encrypt_bank_account
 from backend.app.models.user import User, UserRole
@@ -62,26 +63,7 @@ def _format_request_response(req: ClearanceRequest, db: SessionDep | None = None
     total_count = len(approvals)
     progress_str = f"{approved_count} of {total_count} approved"
 
-    approval_items = [
-        DepartmentApprovalItem(
-            id=a.id,
-            department_id=a.department_id,
-            department_name=a.department.name if a.department else f"Department #{a.department_id}",
-            department_kind=a.department.kind.value if a.department else "service",
-            department_category=a.department.category if a.department else None,
-            department_label=a.department.category_label if a.department else None,
-            status=a.status,
-            remarks=a.remarks,
-            previous_remarks=a.previous_remarks,
-            decided_at=a.decided_at,
-            decided_by_name=a.decided_by_user.full_name or a.decided_by_user.email if a.decided_by_user else None,
-            added_by_user_id=a.added_by_user_id,
-            added_by_name=a.added_by_user.full_name or a.added_by_user.email if a.added_by_user else None,
-            added_reason=a.added_reason,
-            resubmission_count=a.resubmission_count,
-        )
-        for a in approvals
-    ]
+    approval_items = [format_approval_item(a) for a in approvals]
 
     refund = req.refund
     ref_status = None
@@ -295,18 +277,7 @@ def resubmit_to_department(
 ) -> DepartmentApprovalItem:
     try:
         approval = resubmit_department(db, student_user, request_id, department_id)
-        return DepartmentApprovalItem(
-            id=approval.id,
-            department_id=approval.department_id,
-            department_name=approval.department.name if approval.department else f"Department #{approval.department_id}",
-            department_kind=approval.department.kind.value if approval.department else "service",
-            status=approval.status,
-            remarks=approval.remarks,
-            previous_remarks=approval.previous_remarks,
-            decided_at=approval.decided_at,
-            decided_by_name=approval.decided_by_user.full_name if approval.decided_by_user else None,
-            resubmission_count=approval.resubmission_count,
-        )
+        return format_approval_item(approval)
     except WorkflowNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
     except WorkflowConflictError as e:
@@ -683,7 +654,7 @@ def download_certificate_pdf(
     department = programme.department if programme else None
     faculty = department.faculty if department else None
 
-    university_name = "Shri Vishwakarma Skill University (SVSU)"
+    university_name = "Shri Vishwakarma Skill University"
     student_name = roster.name
     reg_number = roster.registration_number
     programme_name = programme.name if programme else "N/A"
@@ -720,6 +691,8 @@ def download_certificate_pdf(
         approvals_data=approvals_data,
         hod_name=hod_name,
         verify_url=verify_url,
+        app_name=settings.APP_NAME,
+        footer_note=settings.CERTIFICATE_FOOTER_NOTE,
     )
 
     return Response(
@@ -871,18 +844,7 @@ def add_department_endpoint(
             department_id=body.department_id,
             acting_user=student_user,
         )
-        return DepartmentApprovalItem(
-            id=approval.id,
-            department_id=approval.department_id,
-            department_name=approval.department.name if approval.department else f"Department #{approval.department_id}",
-            department_kind=approval.department.kind.value if approval.department else "service",
-            status=approval.status,
-            remarks=approval.remarks,
-            previous_remarks=approval.previous_remarks,
-            decided_at=approval.decided_at,
-            decided_by_name=None,
-            resubmission_count=approval.resubmission_count,
-        )
+        return format_approval_item(approval)
     except WorkflowNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
     except WorkflowConflictError as e:

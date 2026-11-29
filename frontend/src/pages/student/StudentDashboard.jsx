@@ -6,7 +6,9 @@ import { departmentApi } from '@/api/department'
 import { useAuth } from '@/auth/AuthContext'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { AppShell } from '@/components/AppShell'
+import { APP_NAME } from '@/config/brand'
 import { StatusBadge } from '@/components/StatusBadge'
+import { formatDateTimeIST, formatDurationHours, getPendingHours, getSlaVisualState } from '@/lib/time'
 import { StepTimeline } from '@/components/StepTimeline'
 import { EmptyState } from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
@@ -63,6 +65,7 @@ import {
   Copy,
   Check,
   AlertCircle,
+  Clock,
 } from 'lucide-react'
 
 export function StudentDashboard() {
@@ -324,7 +327,7 @@ export function StudentDashboard() {
       const url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))
       const link = document.createElement('a')
       link.href = url
-      link.setAttribute('download', `SVSU_NoDues_Certificate_${currentRequest.id}.pdf`)
+      link.setAttribute('download', `Student_No_Dues_Certificate_${currentRequest.id}.pdf`)
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -610,7 +613,7 @@ export function StudentDashboard() {
                   <span className="text-[10px] font-mono text-zinc-400">
                     {currentRequest && currentRequest.status !== 'CANCELLED'
                       ? 'Your deposit can be refunded once.'
-                      : 'SVSU Clearance Protocol'}
+                      : `${APP_NAME} Protocol`}
                   </span>
                 </div>
               </div>
@@ -1000,7 +1003,7 @@ export function StudentDashboard() {
 
                 <CardFooter className="p-6 pt-0 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <span className="text-xs text-zinc-400">
-                    Shri Vishwakarma Skill University • Digital Clearance
+                    {APP_NAME} • For students of Shri Vishwakarma Skill University
                   </span>
                   <div className="flex items-center gap-2">
                     <Button
@@ -1246,11 +1249,11 @@ export function StudentDashboard() {
                             )}
 
                             {/* Metadata Strip */}
-                            <div className="flex flex-col gap-1 text-[11px] text-muted-foreground pt-1 border-t border-zinc-100">
-                              <div className="flex items-center justify-between">
+                            <div className="flex flex-col gap-1.5 text-[11px] text-muted-foreground pt-1 border-t border-zinc-100">
+                              <div className="flex items-center justify-between gap-2">
                                 <span>
                                   {item.decided_at
-                                    ? `Decided: ${new Date(item.decided_at).toLocaleDateString()}`
+                                    ? `Decided: ${formatDateTimeIST(item.decided_at)}`
                                     : 'Awaiting officer sign-off'}
                                 </span>
                                 {item.resubmission_count > 0 && (
@@ -1259,6 +1262,22 @@ export function StudentDashboard() {
                                   </Badge>
                                 )}
                               </div>
+                              {item.status === 'PENDING' && (() => {
+                                const pendingHours = getPendingHours(item)
+                                if (pendingHours == null) return null
+                                const sla = getSlaVisualState({ pendingHours, overdue: item.overdue })
+                                return (
+                                  <div className={`inline-flex w-fit items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium ${sla.chipClass}`}>
+                                    {sla.tier === 'overdue' ? (
+                                      <AlertTriangle className="w-3 h-3 shrink-0" />
+                                    ) : (
+                                      <Clock className="w-3 h-3 shrink-0" />
+                                    )}
+                                    <span>Waiting for {formatDurationHours(pendingHours)}</span>
+                                    {sla.tier === 'overdue' && <span>(Overdue)</span>}
+                                  </div>
+                                )
+                              })()}
                               {item.decided_by_name && (
                                 <div className="text-[11px] text-zinc-600 font-medium">
                                   Officer: <span className="text-zinc-900">{item.decided_by_name}</span>
@@ -1531,7 +1550,7 @@ export function StudentDashboard() {
                   id="bankAddress"
                   value={bankForm.bankAddress}
                   onChange={(e) => setBankForm({ ...bankForm, bankAddress: e.target.value })}
-                  placeholder="e.g. State Bank of India, SVSU Campus Branch, Palwal"
+                  placeholder="e.g. State Bank of India, Palwal Branch"
                   required
                 />
               </div>
