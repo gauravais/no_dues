@@ -579,7 +579,7 @@ export function AdminUsersPage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-zinc-900" />
-              <h1 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+              <h1 className="font-heading text-xl sm:text-2xl font-normal tracking-tight text-zinc-900">
                 Staff & User Directory
               </h1>
             </div>

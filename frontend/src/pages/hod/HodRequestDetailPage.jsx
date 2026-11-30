@@ -212,7 +212,7 @@ export function HodRequestDetailPage() {
           <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
             <AlertTriangle className="w-6 h-6" />
           </div>
-          <h2 className="font-heading text-xl font-bold text-zinc-900">
+          <h2 className="font-heading text-xl font-normal text-zinc-900">
             Dossier Not Accessible
           </h2>
           <p className="text-xs text-zinc-500 leading-relaxed">
@@ -429,7 +429,7 @@ export function HodRequestDetailPage() {
         <div className="rounded-xl border border-border bg-white shadow-card overflow-hidden space-y-3">
           <div className="px-6 py-4 border-b border-border bg-zinc-50/60 flex items-center justify-between">
             <div>
-              <h2 className="font-heading text-base font-bold text-zinc-950">
+              <h2 className="font-heading text-base font-normal text-zinc-950">
                 Department Sign-off Matrix
               </h2>
               <p className="text-xs text-zinc-500">
@@ -566,7 +566,7 @@ export function HodRequestDetailPage() {
           <div className="px-6 py-4 border-b border-border bg-zinc-50/60 flex items-center gap-2">
             <Clock className="w-4 h-4 text-zinc-600" />
             <div>
-              <h2 className="font-heading text-base font-bold text-zinc-950">
+              <h2 className="font-heading text-base font-normal text-zinc-950">
                 Clearance Lifecycle Timeline
               </h2>
               <p className="text-xs text-zinc-500">
@@ -589,7 +589,7 @@ export function HodRequestDetailPage() {
           <div className="rounded-xl border border-zinc-900 bg-white p-6 shadow-card space-y-4">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-zinc-900" />
-              <h2 className="font-heading text-lg font-bold text-zinc-950">
+              <h2 className="font-heading text-lg font-normal text-zinc-950">
                 Chairperson Final Determination
               </h2>
             </div>

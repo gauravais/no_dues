@@ -380,11 +380,11 @@ export function LoginPage() {
         <div className="hidden lg:flex lg:col-span-5 flex-col justify-between space-y-8 pr-4">
           <div className="space-y-4">
             <Link to="/" className="inline-block group">
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-black uppercase transition-opacity group-hover:opacity-80">
+              <span className="font-heading font-normal text-2xl tracking-wide text-[hsl(var(--primary))] transition-opacity group-hover:opacity-80">
                 {APP_NAME}
               </span>
             </Link>
-            <h2 className="font-heading text-2xl font-bold tracking-tight text-zinc-900 leading-snug">
+            <h2 className="font-heading text-2xl font-normal tracking-tight text-foreground leading-snug">
               Clearance workflow for students of Shri Vishwakarma Skill University.
             </h2>
             <p className="text-xs text-zinc-600 leading-relaxed">
@@ -435,7 +435,7 @@ export function LoginPage() {
         <div className="lg:col-span-7 w-full max-w-md mx-auto space-y-4">
           <div className="text-center lg:hidden mb-4">
             <Link to="/" className="inline-block">
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-black uppercase">
+              <span className="font-heading font-normal text-2xl tracking-wide text-[hsl(var(--primary))]">
                 {APP_NAME}
               </span>
             </Link>
@@ -652,7 +652,7 @@ export function LoginPage() {
                       {/* Submit Action */}
                       <Button
                         type="submit"
-                        className="w-full bg-primary text-primary-foreground hover:bg-zinc-800 font-semibold text-sm h-10 shadow-xs"
+                        className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm h-10"
                         disabled={loading || cooldownSeconds > 0}
                       >
                         {cooldownSeconds > 0
@@ -742,7 +742,7 @@ export function LoginPage() {
 
                   <Button
                     type="submit"
-                    className="w-full bg-primary text-primary-foreground hover:bg-zinc-800 font-semibold text-sm h-10 mt-2 shadow-xs"
+                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm h-10 mt-2"
                     disabled={loading || cooldownSeconds > 0}
                   >
                     {cooldownSeconds > 0
@@ -762,7 +762,7 @@ export function LoginPage() {
                   New student?{' '}
                   <Link
                     to="/signup"
-                    className="font-semibold text-black hover:underline underline-offset-2"
+                    className="font-semibold text-[hsl(var(--primary))] hover:underline underline-offset-2"
                   >
                     Register with Roster OTP
                   </Link>

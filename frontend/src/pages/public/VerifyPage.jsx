@@ -47,11 +47,11 @@ export function VerifyPage() {
       <div className="max-w-xl mx-auto w-full space-y-6">
         {/* Back Link & Brand */}
         <div className="flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-black">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]">
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Home
           </Link>
-          <span className="font-heading font-extrabold text-base tracking-tight text-black uppercase">
+          <span className="font-heading font-normal text-lg tracking-wide text-[hsl(var(--primary))]">
             {APP_NAME}
           </span>
         </div>
@@ -92,7 +92,7 @@ export function VerifyPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="bg-primary text-primary-foreground hover:bg-zinc-800 text-xs shrink-0 gap-1.5 h-10 font-semibold px-4"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs shrink-0 gap-1.5 h-10 font-semibold px-4"
               >
                 <Search className="w-3.5 h-3.5" />
                 {loading ? 'Verifying...' : 'Verify'}

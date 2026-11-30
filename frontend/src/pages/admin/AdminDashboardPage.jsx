@@ -466,7 +466,7 @@ export function AdminDashboardPage() {
                 System Administration
               </span>
             </div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground mt-2">
+            <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-foreground mt-2">
               Institutional Administration
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl">

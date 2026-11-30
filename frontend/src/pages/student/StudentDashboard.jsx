@@ -444,7 +444,7 @@ export function StudentDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
+              <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-zinc-950">
                 Student Clearance Dossier
               </h1>
               {requestRefetching && (
@@ -1140,7 +1140,7 @@ export function StudentDashboard() {
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-heading text-lg font-bold tracking-tight text-zinc-950">
+                    <h2 className="font-heading text-lg font-normal tracking-tight text-zinc-950">
                       Department Clearance Reviews
                     </h2>
                     <p className="text-xs text-zinc-500">

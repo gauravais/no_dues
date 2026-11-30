@@ -609,7 +609,7 @@ export function RegistrarRequestDetailPage() {
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <h1 className="font-heading text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950">
+                <h1 className="font-heading text-xl sm:text-2xl font-normal tracking-tight text-zinc-950">
                   {detail.student_name}
                 </h1>
                 <Badge variant="outline" className="font-mono text-xs bg-zinc-50 border-zinc-200">
@@ -708,7 +708,7 @@ export function RegistrarRequestDetailPage() {
         <div className="p-6 rounded-xl border border-border bg-white shadow-card space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading text-base font-bold text-zinc-950 flex items-center gap-2">
+              <h2 className="font-heading text-base font-normal text-zinc-950 flex items-center gap-2">
                 <Landmark className="w-4 h-4 text-zinc-800" />
                 Registered Indian Bank Account (Beneficiary Details)
               </h2>
@@ -822,7 +822,7 @@ export function RegistrarRequestDetailPage() {
           <div className="px-6 py-4 border-b border-border bg-zinc-50/60 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <History className="w-4 h-4 text-zinc-700" />
-              <h2 className="font-heading text-base font-bold text-zinc-950">
+              <h2 className="font-heading text-base font-normal text-zinc-950">
                 Refund Lifecycle & Audit Timeline
               </h2>
             </div>
@@ -1021,7 +1021,7 @@ export function RegistrarRequestDetailPage() {
         <div className="rounded-xl border border-border bg-white shadow-card overflow-hidden space-y-3">
           <div className="px-6 py-4 border-b border-border bg-zinc-50/60 flex items-center justify-between">
             <div>
-              <h2 className="font-heading text-base font-bold text-zinc-950">
+              <h2 className="font-heading text-base font-normal text-zinc-950">
                 Department Approvals Summary
               </h2>
               <p className="text-xs text-zinc-500">

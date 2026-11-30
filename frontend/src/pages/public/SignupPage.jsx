@@ -247,7 +247,7 @@ export function SignupPage() {
       <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6 font-sans">
         <Card className="w-full max-w-md p-6 text-center space-y-4 bg-white border-border shadow-card">
           <Info className="w-8 h-8 text-blue-600 mx-auto" />
-          <h2 className="font-heading font-bold text-lg text-zinc-900">Redirecting to Sign In</h2>
+          <h2 className="font-heading font-normal text-lg text-zinc-900">Redirecting to Sign In</h2>
           <p className="text-xs text-zinc-600 leading-relaxed font-medium">
             Students now sign in with their university Google account. No separate sign-up is needed.
           </p>
@@ -270,7 +270,7 @@ export function SignupPage() {
                 {APP_NAME}
               </span>
             </Link>
-            <h2 className="font-heading text-2xl font-bold tracking-tight text-zinc-900 leading-snug">
+            <h2 className="font-heading text-2xl font-normal tracking-tight text-zinc-900 leading-snug">
               Student account registration.
             </h2>
             <p className="text-xs text-zinc-600 leading-relaxed">

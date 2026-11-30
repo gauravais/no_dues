@@ -15,7 +15,7 @@ export function NotFoundPage() {
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 text-zinc-900 mb-6">
         <FileQuestion className="h-8 w-8" />
       </div>
-      <h1 className="font-heading text-4xl font-extrabold tracking-tight text-foreground mb-2">
+      <h1 className="font-heading text-4xl font-normal tracking-tight text-foreground mb-2">
         404 — Page Not Found
       </h1>
       <p className="text-sm text-muted-foreground max-w-md mb-8">

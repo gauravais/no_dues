@@ -397,7 +397,7 @@ export function AdminLabCoursesPage() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <FlaskConical className="w-5 h-5 text-zinc-900" />
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
+              <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-zinc-950">
                 Master Laboratory Catalog
               </h1>
             </div>

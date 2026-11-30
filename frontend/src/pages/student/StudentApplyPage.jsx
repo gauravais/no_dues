@@ -454,7 +454,7 @@ export function StudentApplyPage() {
               <span className="text-zinc-300">/</span>
               <span className="text-xs font-semibold text-black">Apply for Clearance</span>
             </div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950 mt-1">
+            <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-zinc-950 mt-1">
               Clearance Application Wizard
             </h1>
           </div>

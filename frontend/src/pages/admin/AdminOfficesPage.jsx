@@ -419,7 +419,7 @@ export function AdminOfficesPage() {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
+            <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-zinc-950">
               University Offices & Categories
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 mt-1">

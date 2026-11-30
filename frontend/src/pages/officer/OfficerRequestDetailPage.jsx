@@ -313,7 +313,7 @@ export function OfficerRequestDetailPage() {
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <h1 className="font-heading text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950">
+                <h1 className="font-heading text-xl sm:text-2xl font-normal tracking-tight text-zinc-950">
                   {detail.student_name}
                 </h1>
                 <Badge variant="outline" className="font-mono text-xs bg-zinc-50 border-zinc-200">
@@ -421,7 +421,7 @@ export function OfficerRequestDetailPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-heading text-base sm:text-lg font-bold text-zinc-950">
+                <h2 className="font-heading text-base sm:text-lg font-normal text-zinc-950">
                   {myApprovals.length > 1
                     ? `My Assigned Offices Review (${myApprovals.length} Offices)`
                     : 'My Department Clearance Review'}
@@ -595,7 +595,7 @@ export function OfficerRequestDetailPage() {
         <div className="rounded-xl border border-border bg-white shadow-card overflow-hidden space-y-3">
           <div className="px-6 py-4 border-b border-border bg-zinc-50/60 flex items-center justify-between">
             <div>
-              <h2 className="font-heading text-base font-bold text-zinc-950">
+              <h2 className="font-heading text-base font-normal text-zinc-950">
                 {approvals.length === 1 ? 'Department Clearance Review' : 'Department Clearance Matrix'}
               </h2>
               <p className="text-xs text-zinc-500">
@@ -727,7 +727,7 @@ export function OfficerRequestDetailPage() {
             <div className="px-6 py-4 border-b border-border bg-zinc-50/60 flex items-center gap-2">
               <Clock className="w-4 h-4 text-zinc-600" />
               <div>
-                <h2 className="font-heading text-base font-bold text-zinc-950">
+                <h2 className="font-heading text-base font-normal text-zinc-950">
                   Clearance Lifecycle Timeline
                 </h2>
                 <p className="text-xs text-zinc-500">

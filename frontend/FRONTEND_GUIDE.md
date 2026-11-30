@@ -1,6 +1,6 @@
 # Frontend Architecture & Developer Guide — Student No Dues
 
-This guide outlines the frontend architecture, design system, component hierarchy, state management, and API integration rules for **Student No Dues** (a student-built no-dues clearance pilot for students of Shri Vishwakarma Skill University; not an official university system).
+This guide outlines the frontend architecture, design system, component hierarchy, state management, and API integration rules for **Student No Dues** (a digital no-dues clearance system built for students of Shri Vishwakarma Skill University).
 
 ---
 
@@ -286,7 +286,7 @@ All previously identified backend capability gaps have been completely resolved 
 
 All seeded demo accounts in the development database are created via `backend/scripts/seed_synthetic.py`. Default passwords are never published in public documentation; in development environments, they are derived from the `SEED_DEFAULT_PASSWORD` environment variable in `backend/.env`.
 
-**Pilot Invariant — Zero Demo Students**: To maintain real data integrity for production and pilot deployments, zero demo students are seeded into the system. Student roster entries must be ingested by academic departments or administrators.
+**Data Integrity Invariant — Zero Demo Students**: To maintain real data integrity across environments, zero demo students are seeded into the system. Student roster entries must be ingested by academic departments or administrators.
 
 | Role | Demo Email Address | User Full Name / Scope |
 |---|---|---|
@@ -305,7 +305,7 @@ All seeded demo accounts in the development database are created via `backend/sc
 
 ---
 
-## 9. Security, Cancellation & Pilot Hardening
+## 9. Security, Cancellation & Production Hardening
 
 ### A. Forced & Voluntary Password Change (`/change-password`)
 - **Forced Password Change Enforcement**:
@@ -427,8 +427,8 @@ Content-Security-Policy:
 
 ### B. Wording Governance & Build-Time Audits
 - **Zero Tech-Stack Mentions in User UI**: Mentions of frameworks (FastAPI, React 19, Tailwind CSS, shadcn/ui, Vite, PostgreSQL, etc.) are strictly prohibited across all user-facing text, page titles, meta tags, and tooltips.
-- **Standardized Pilot Footer**: All public and authenticated layouts render the clean disclaimer:
-  > *"Student capstone pilot project. Not an official university system."*
+- **Standardized Portal Footer**: All public and authenticated layouts render the clean brand footer from `src/config/brand.js`:
+  > *"Student No Dues — Digital clearance and security deposit refund portal."*
 - **Automated Verification in `npm run build`**:
   1. `npm run check:leaks`: Rejects bundles in `dist/` containing forbidden development identifiers (`example.edu`, `DEMO2026`, `dev_otp`).
   2. `npm run check:wording`: Scans all files in `src/` and `index.html` for forbidden terms (`demo`, `FastAPI`, `Tailwind`, `shadcn`, `React 19`, `synthetic`, `SVSU`, `SVSU No-Dues`, with exemption for lowercase `svsu.ac.in`), allowing line/file exemptions only when explicitly annotated with `wording-ok`.

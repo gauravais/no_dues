@@ -63,9 +63,10 @@ export function HelpPage() {
             <HelpCircle className="w-3.5 h-3.5" />
             Clearance Guide & Support
           </div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
+          <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-foreground">
             {APP_NAME} Guide
           </h1>
+          <div className="mt-2 h-px w-16 bg-[hsl(var(--primary))]" />
           <p className="text-sm text-zinc-600 leading-relaxed max-w-2xl">
             Everything you need to know about the digital clearance procedure for students of Shri Vishwakarma Skill University.
           </p>
@@ -112,9 +113,12 @@ export function HelpPage() {
         {/* 5-Step Clearance Workflow */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-lg font-bold text-zinc-900">
-              Clearance Steps for Students
-            </h2>
+            <div>
+              <h2 className="font-heading text-lg font-normal text-foreground">
+                Clearance Steps for Students
+              </h2>
+              <div className="mt-2 h-px w-16 bg-[hsl(var(--primary))]" />
+            </div>
             <span className="text-xs text-zinc-500 font-medium">5-Stage Sequential Process</span>
           </div>
 
@@ -153,7 +157,7 @@ export function HelpPage() {
               <div className="flex items-center justify-center gap-3">
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center text-xs font-semibold h-8 px-4 rounded-md bg-zinc-900 text-white hover:bg-zinc-800 transition-colors"
+                  className="inline-flex items-center justify-center text-xs font-semibold h-8 px-4 rounded-sm bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--primary))]/90 transition-colors"
                 >
                   Student Sign In
                 </Link>
@@ -198,7 +202,7 @@ export function HelpPage() {
               </p>
               <p>
                 External employers, academic institutions, and administrative branches can verify genuine certificates at any time via the{' '}
-                <Link to="/verify" className="font-semibold text-zinc-900 underline underline-offset-2">
+                <Link to="/verify" className="font-semibold text-[hsl(var(--primary))] underline-offset-2 hover:underline">
                   Public Certificate Verification Portal
                 </Link>.
               </p>
@@ -298,7 +302,7 @@ export function HelpPage() {
                   For clearance inquiries or technical support, contact the administrative helpdesk at{' '}
                   <a
                     href={`mailto:${supportEmail}`}
-                    className="font-medium text-zinc-900 underline underline-offset-2"
+                    className="font-medium text-[hsl(var(--primary))] underline-offset-2 hover:underline"
                   >
                     {supportEmail}
                   </a>

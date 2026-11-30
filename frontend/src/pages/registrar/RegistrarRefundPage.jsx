@@ -732,7 +732,7 @@ export function RegistrarRefundPage() {
               <div className="w-8 h-8 rounded-lg bg-zinc-100 border border-border flex items-center justify-center text-zinc-900">
                 <Landmark className="w-4 h-4" />
               </div>
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
+              <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-zinc-950">
                 Security Deposit Refund Queue
               </h1>
               {isRefetching && (
@@ -812,7 +812,7 @@ export function RegistrarRefundPage() {
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="w-4 h-4 text-zinc-700" />
-                <h2 className="text-sm font-bold text-zinc-950 font-heading">
+                <h2 className="text-sm font-normal text-zinc-950 font-heading">
                   Security Deposit Ledger
                 </h2>
               </div>

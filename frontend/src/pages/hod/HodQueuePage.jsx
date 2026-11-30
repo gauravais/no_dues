@@ -413,7 +413,7 @@ export function HodQueuePage() {
               <div className="w-8 h-8 rounded-lg bg-zinc-100 border border-border flex items-center justify-center text-zinc-900">
                 <GraduationCap className="w-4 h-4" />
               </div>
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950">
+              <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-zinc-950">
                 Chairperson Review Queue
               </h1>
               {isRefetching && (

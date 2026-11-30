@@ -1,258 +1,178 @@
 # Student No Dues — Frontend
 
-A student-built digital clearance and security deposit refund pilot for students of **Shri Vishwakarma Skill University** (not an official university system). This React application digitizes the traditional paper-based no-dues workflow, replacing physical stamp-collecting with parallel departmental reviews, verifiable cryptographic certificates, and automated registrar reconciliation.
+A digital no-dues clearance and security deposit refund system built for students of **Shri Vishwakarma Skill University**. This web application replaces multi-office paper clearance sheets with parallel departmental reviews, cryptographically verifiable UUID clearance certificates, automated Registrar/Accounts security deposit reconciliation and refund tracking, and SLA monitoring with escalation queries for Heads of Department (HoDs).
 
 ---
 
 ## 1. Quick Start & Execution
 
 ### Prerequisites
-- Node.js (v18+ or v20+)
-- npm (v9+)
-- Student No Dues Backend running (default: `http://localhost:8000`)
+- **Node.js** v18+ (v20+ recommended)
+- **npm** v9+
+- **Student No Dues Backend** running at `http://localhost:8000`
 
-### Execution Order: Run Backend First
-1. **Start Backend Services**: Ensure Docker PostgreSQL, Alembic migrations, and the FastAPI backend are running on `http://localhost:8000` (refer to `backend/README.md`).
-2. **Install & Run Frontend**:
+### Execution Order: Start Backend First
+1. Start PostgreSQL and the backend API server on `http://localhost:8000` (see `backend/README.md`).
+2. Install dependencies and start or verify the frontend:
+
 ```bash
-# Navigate to frontend folder
 cd frontend
-
-# Install dependencies
 npm install
-
-# Start development server with Hot Module Replacement (HMR)
-npm run dev
-
-# Run production build (Vite with leak and wording checks)
-npm run build
-
-# Run ESLint validation
-npm run lint
-
-# Validate frontend-backend API contract against OpenAPI
-npm run check:contract
-
-# Run leak detection (example.edu, DEMO2026, dev_otp)
-npm run check:leaks
-
-# Run wording check (demo, FastAPI, Tailwind, shadcn, React 19, synthetic, SVSU, SVSU No-Dues)
-npm run check:wording
-
-# Preview production build locally
-npm run preview
 ```
+
+### Available npm Scripts
+
+| Script | Description |
+| :--- | :--- |
+| `npm run dev` | Start the Vite HMR development server (default `http://localhost:5173`) |
+| `npm run build` | Run production build (`vite build`), leak scan (`check:leaks`), and wording scan (`check:wording`) |
+| `npm run lint` | Run ESLint across the codebase |
+| `npm run preview` | Preview the built `dist/` bundle locally |
+| `npm run check:contract` | Validate all frontend API calls in `src/api/*.js` against live `http://localhost:8000/openapi.json` |
+| `npm run check:leaks` | Scan `dist/` artifacts for forbidden placeholder/development strings (`example.edu`, `DEMO2026`, `dev_otp`) |
+| `npm run check:wording` | Scan `src/` and `index.html` for forbidden stack/branding strings (`demo`, `FastAPI`, `Tailwind`, `shadcn`, `React 19`, `synthetic`, `SVSU`, `SVSU No-Dues`) |
 
 ---
 
 ## 2. Environment Configuration
 
-Create a `.env` or `.env.local` file inside the `frontend/` directory to configure the backend API target:
+Create `frontend/.env` or `frontend/.env.local` to override the API target or support link:
 
 | Variable | Description | Default |
-|---|---|---|
-| `VITE_API_BASE_URL` | Base URL of the FastAPI backend service | `http://localhost:8000` |
+| :--- | :--- | :--- |
+| `VITE_API_BASE_URL` | Base URL of the backend HTTP API | `http://localhost:8000` |
+| `VITE_SUPPORT_EMAIL` | Optional technical support email displayed on `/help` | Unset (hidden when omitted) |
 
-If unset, Axios defaults automatically to `http://localhost:8000`.
+If `VITE_API_BASE_URL` is unset, Axios in `src/lib/axios.js` defaults to `http://localhost:8000`.
 
 ---
 
 ## 3. Staff Accounts (Role-Based Testing)
 
-The following seeded staff accounts are generated for testing each administrative role. In compliance with security hygiene, default passwords are never published in public documentation; in development environments, they are derived from the `SEED_DEFAULT_PASSWORD` environment variable.
+Seeded local staff accounts correspond to the primary administrative roles. Default development passwords are read from the backend's `SEED_DEFAULT_PASSWORD` environment setting and are never committed in documentation.
 
-| Role | Institutional Email | Assigned Department / Notes |
-|---|---|---|
-| **System Administrator** | `admin@svsu.ac.in` | Full administrative & provisioning rights |
-| **Registrar / Accounts** | `registrar.accounts@svsu.ac.in` | University Registrar & Finance Section (R&S Branch) |
-| **Chairperson (HoD) CS/IT** | `hod.csit@svsu.ac.in` | Chairperson, Skill Dept of CS/IT |
-| **Academic Officer (CS/IT)** | `officer.csit@svsu.ac.in` | Skill Dept of CS/IT (Academic Officer) |
+| Role | Institutional Email | Assigned Scope |
+| :--- | :--- | :--- |
+| **System Administrator** | `admin@svsu.ac.in` | Full administrative & staffing configuration |
+| **Registrar / Accounts** | `registrar.accounts@svsu.ac.in` | Security deposit ledger, verification & disbursements |
+| **Chairperson (HoD) CS/IT** | `hod.csit@svsu.ac.in` | Chairperson, Skill Department of CS/IT |
+| **Academic Officer (CS/IT)** | `officer.csit@svsu.ac.in` | Skill Department of CS/IT (academic officer) |
 | **Department Officer (Library)** | `library.officer@svsu.ac.in` | Central Library |
 | **Department Officer (Hostel)** | `hostel.officer@svsu.ac.in` | Hostel Office (Boys/Girls) |
 | **Department Officer (Sports)** | `sports.officer@svsu.ac.in` | Sports & Gymnasium Section |
 | **Department Officer (Accounts)** | `accounts.officer@svsu.ac.in` | University Accounts Section |
 
-> **Development Quick-Fill Chips**: In local development (`import.meta.env.DEV`), the `/login` page displays "Quick sign-in (development only)" chips for the staff roles above. Chips pre-fill emails only (never passwords) and are completely excluded from production builds. Build-time leak verification (`npm run check:leaks`) and wording validation (`npm run check:wording`) ensure no forbidden patterns or stack mentions are bundled into `dist/`.
+> **Development Quick-Fill Chips**: When `import.meta.env.DEV` is true, `/login` shows collapsible quick-fill chips for staff roles. Clicking a chip fills only the email address (never a password) and opens the password form. Quick-fill chips are stripped from production builds.
 
 ---
 
-## 4. Who Does What: Roles & Responsibility Matrix
-
-Responsibility is clearly distributed across six distinct university actors to prevent administrative bottlenecks:
+## 4. Roles & Responsibility Matrix
 
 | Actor | Primary Duties | Scope of Authority | Data Visibility & Privacy Limits |
-|---|---|---|---|
-| **Administrator** (`admin`) | 1. Monitors department staffing health (`missing_officer`, `missing_hod`).<br/>2. Provisions dealing officers and HoDs.<br/>3. Resets staff passwords.<br/>4. Manages global roster and lab fallbacks. | University-wide administration; main page at `/admin/offices`. | Cannot reveal unmasked bank numbers. Password hashes are never accessible. Temporary passwords appear strictly once in transient dialogs. |
-| **Academic Department** (`dept_officer` academic) | 1. Maintains student roster for **own** department programmes.<br/>2. Maintains lab subject catalog for **own** programmes.<br/>3. Reviews academic department clearance.<br/>4. Adds dealing offices mid-clearance with justification. | Limited strictly to programmes and students belonging to their academic department. | Never sees student bank account details or financial audit ledgers. |
-| **Service Offices** (`dept_officer` service) | 1. Reviews clearance tasks for their domain (Library, Sports, Hostel, Lab-1, etc.).<br/>2. Approves or rejects with mandatory remarks.<br/>3. Lab officers inspect matching student declared subjects. | Limited to their assigned branch / laboratory. | Forbidden from modifying rosters or catalogs. No access to student bank details. |
-| **Student** (`student`) | 1. Sets/updates encrypted refund bank details.<br/>2. Declares hostel residency, lab subjects, and special notes.<br/>3. Tracks parallel reviews and resubmits to rejected offices.<br/>4. Downloads signed PDF certificate upon HoD clearance. | Limited strictly to own clearance application and profile. | Bank details masked (`********1234`). Never sees administrative audit logs or roster provenance. |
-| **Chairperson (HoD)** (`hod`) | 1. Conducts final review once all departmental approvals are secured.<br/>2. Approves clearance (issuing digital certificate) or rejects with remarks.<br/>3. Adds dealing offices with mandatory justification. | Restricted strictly to students enrolled in their academic department programmes. | No access to student bank account details. |
-| **Registrar / Accounts** (`registrar_accounts`) | 1. Audits cleared applications awaiting caution money refund.<br/>2. Inspects roster provenance.<br/>3. Verifies deposit amount, records deductions, and marks disbursed.<br/>4. Executes audited 30-second reveal of bank account. | University-wide financial reconciliation and disbursement. | Full roster provenance visible. Audited bank detail reveals are rate-limited (max 10/min) and logged immutably. |
+| :--- | :--- | :--- | :--- |
+| **Administrator** (`admin`) | 1. Monitors department staffing health (`missing_officer`, `missing_hod`).<br/>2. Manages faculties, academic departments, programmes, offices, and categories.<br/>3. Provisions staff accounts, department memberships, and password resets.<br/>4. Manages global roster and lab fallbacks. | University-wide administration (`/admin/offices`, `/admin/structure`, `/admin/users`, `/admin/roster`, `/admin/lab-courses`). | Never views unmasked student bank details. Temporary passwords appear once in transient dialogs. Cannot change student security deposits (Accounts only). |
+| **Academic Department Officer** (`dept_officer` academic) | 1. Reviews academic department clearance approvals and timeline.<br/>2. Maintains programme-scoped student roster for own department.<br/>3. Maintains own lab subject catalog and workshops.<br/>4. Adds dealing offices mid-clearance with justification or cancels active requests when required. | Strictly programmes, students, and requests belonging to their assigned academic department(s). | Never views student bank account details or deposit ledgers. Cannot change `security_deposit_amount`. |
+| **Service Office Officer** (`dept_officer` service) | 1. Reviews dues for assigned branches/labs (Library, Sports, Hostel, Labs, etc.).<br/>2. Approves (single or bulk) or rejects with mandatory remarks.<br/>3. Responds to open HoD pending queries. | Restricted strictly to approvals belonging to their assigned service office(s). | No access to student roster management, lab catalog setup, request timelines, or student bank details. |
+| **Student** (`student`) | 1. Registers/updates encrypted refund bank details.<br/>2. Submits hostel, lab subject, and special facility declarations.<br/>3. Tracks per-office status and waiting times; resubmits rejected offices.<br/>4. Downloads QR-verifiable PDF certificate and confirms refund receipt. | Own profile, bank details, and active clearance/refund workflow (`/student`, `/student/apply`). | Bank account numbers display masked (`********1234`). Never sees staff audit logs or roster provenance. |
+| **Chairperson (HoD)** (`hod`) | 1. Monitors pending office durations and SLA overdue counts across offices.<br/>2. Sends follow-up queries to pending offices.<br/>3. Reviews cleared dossiers individually or bulk-approves reviewed requests.<br/>4. Issues final certificate or rejects dossier with remarks; adds offices if needed. | Restricted strictly to students in programmes under their chaired academic department(s). | No access to student bank account details or financial disbursements. |
+| **Registrar / Accounts** (`registrar_accounts`) | 1. Maintains the security deposit ledger (CSV upload with dry run or single-student edit).<br/>2. Inspects roster provenance (`roster_source`, creator).<br/>3. Verifies deposit and deductions, records payment references, handles failures, and resolves student-reported issues.<br/>4. Uses audited 30-second bank reveal before disbursement. | University-wide post-clearance refund verification and disbursement (`/registrar`, `/registrar/requests/:id`). | Full roster provenance and ledger access. Bank account reveals are audited and rate-limited. |
 
 ---
 
 ## 5. Features by Role
 
-### 1. Student Portal (`/student` & `/student/apply`)
-- **Pre-Clearance Bank Registration**: Validates Indian bank account and IFSC code (`PUT /student/bank-details`), encrypted at rest with Fernet AES-128-CBC + HMAC-SHA256.
-- **5-Step Application Wizard**:
-  - Step 1: Bank verification.
+### 5.1 Student Portal (`/student`, `/student/apply`)
+- **Pre-Clearance Bank Registration**: Saves bank account number, IFSC code, account holder name, and bank branch (`PUT /student/bank-details`), showing masked confirmation (`********1234`). Editing locks automatically once refund status reaches `PROCESSED`.
+- **5-Step Application Wizard (`/student/apply`)**:
+  - Step 1: Bank details check/confirmation.
   - Step 2: Hostel residency declaration (`is_hosteller`).
-  - Step 3: Attended laboratory & workshop subjects from academic catalog, plus collapsible fallback multi-select for unlisted labs/workshops sent as `lab_workshop_department_ids`.
-  - Step 4: Optional additional facilities with note textarea (`GET /departments/additional-facilities`).
-  - Step 5: Grouped review and submission confirmation (`POST /student/requests`).
-- **Parallel Clearance Checklist**: Live status badges (`PENDING`, `APPROVED`, `REJECTED`), category badges, previous rejection history callouts, and resubmission counters.
-- **Targeted Resubmission**: Resubmit strictly to the rejected department without resetting other approvals (`POST /student/requests/{id}/departments/{d_id}/resubmit`).
-- **Mid-Clearance Expansion**: Add supplemental lab subjects / workshops or additional facilities through dedicated actions.
-- **Certificate Download**: Generates official PDF clearance certificate on demand with an embedded QR code and verification URL (`GET /student/requests/{id}/certificate.pdf`).
+  - Step 3: Attended lab/workshop course multi-select (`GET /student/lab-catalog`) plus collapsible fallback selection for unlisted labs/workshops (`lab_workshop_department_ids`).
+  - Step 4: Optional additional university facilities (`GET /departments/additional-facilities`) and notes.
+  - Step 5: Summary review and submission (`POST /student/requests`). Guarded so students with an active or completed clearance cannot submit duplicate applications.
+- **Parallel Clearance Cards & SLA Waiting Indicators**: Real-time office status cards with `PENDING` waiting-time chips (`"Waiting for X h"`, amber near SLA, crimson when `overdue`) computed from `pending_since` / `pending_hours`, `Asia/Kolkata` decision timestamps, remarks, previous rejection callouts, and resubmission counters.
+- **Targeted Resubmission & Mid-Clearance Additions**: Resubmit only to rejected offices (`POST /student/requests/{id}/departments/{dept_id}/resubmit`) or HoD (`resubmit-to-hod`), and add missed lab courses or facilities without resetting existing approvals.
+- **Certificate Download & 4-Step Refund Tracking**: Download PDF clearance certificate (`GET /student/requests/{id}/certificate.pdf`), inspect 4-stage refund progress (`Clearance complete` -> `Accounts verification` -> `Bank transfer` -> `Completed`), confirm receipt (`"I received the refund"`), or report discrepancies (`"I did not receive it / there is a problem"`).
 
-### 2. Department Officer Interface (`/officer`)
-- **Queue & Multi-Office Selector**: Segregates clearance items by `PENDING`, `APPROVED`, `REJECTED`, and `ALL`. When assigned to multiple offices, an office selector pill bar allows switching between offices or viewing all queues concurrently with live pending counts.
-- **Office Context in Decisions**: Table and mobile cards include an Office column. The decision dialog clearly states `"Deciding for: <Office Name>"` to prevent review ambiguity.
-- **Search & Dossier Inspection**: Server-side search filtering across student name and registration number with links to full dossiers (`/officer/requests/:id`). When multiple assigned offices are on one request, distinct review cards appear for each office with independent approval/rejection controls.
-- **Declared Subjects Display**: Lab officers inspect declared course code and title chips corresponding to their lab office.
-- **Pending Clocks, HoD Questions & Bulk Approval**: Pending items display waiting durations and overdue markers. A banner highlights open questions from the Head of Department with a reply dialog (5–500 chars); deciding an item closes its query automatically. Officers can also filter by course and bulk-approve up to 200 pending clearances at once (rejections remain individual).
-- **Decision Modal**: Approve or reject with live `x/500` character counter; remarks are strictly mandatory upon rejection. Plain text notice clarifies valid approval remarks.
-- **Academic Officer Suite**:
-  - **Academic Role Guarding**: Roster and Lab Catalog links appear strictly when the officer belongs to at least one academic department. Pure service officers never see roster or catalog views.
-  - **Student Roster (`/officer/roster`)**: Programme-scoped student roster management, single student creation, profile editing (including degree programme assignment and 409 conflict notices), CSV batch upload with template download, and department scope filter. Security deposits are entered by Accounts.
-  - **Lab Catalog (`/officer/lab-catalog`)**: Laboratory subjects catalog, subject edit dialog, "My labs and workshops" tab (`GET /department/lab-workshops`) for creating and managing active workshops, and CSV upload with dry run verification (`dry_run=true`) and optional missing office creation (`create_missing_offices=true`).
-  - **Clearance Dossier, Timeline & Add Office (`/officer/requests/:id`)**: Comprehensive student dossier view, chronological lifecycle timeline (`GET /department/requests/{id}/timeline`), and post-submission office dispatch modal (`POST /department/requests/{id}/add-department`).
+### 5.2 Officer Portal (`/officer`, `/officer/roster`, `/officer/lab-catalog`, `/officer/requests/:id`)
+- **Paginated Multi-Office Clearance Queue (`/officer`)**:
+  - Filter tabs (`PENDING`, `APPROVED`, `REJECTED`, `ALL`), multi-office pill selector with live pending counts (`office_counts`), search input, course filter (`programme_options` with counts), and page size selector (25–200).
+  - Row SLA chips (`"Waiting for X h"` and `(Overdue)` badges), IST submission timestamps, declared hostel status/subjects, and resubmission counts.
+- **HoD Questions Banner & Inline Reply**:
+  - Top banner (`"N questions from your Head of Department"`) driven by `GET /department/queries?status=OPEN`, plus row-level `"HoD question · Reply"` badges.
+  - Reply dialog (`5–500` characters, `POST /department/queries/{query_id}/reply`). Submitting a decision also notes that any open or answered HoD query on that approval closes automatically.
+- **Single Decision & Bulk Approval (`PENDING` Tab)**:
+  - Single review modal (`POST /department/approvals/{id}/decision`) with mandatory remarks on rejection and clear guidance on valid approval notes (409 conflict & 400 validation feedback).
+  - Bulk selection (`"Select all on this page"`, `"Select all matching"` up to 200 items with cap warning), sticky `"Approve selected (N)"` bar, confirmation modal with office breakdown, optional common remark (max 500 chars), required review checkbox, and result table reporting approved vs skipped items and reasons (`POST /department/approvals/bulk-decision`). Rejections remain individual (`"Reject each student separately so they get clear remarks"`).
+- **Academic Officer Only (`/officer/roster`, `/officer/lab-catalog`)**:
+  - **Student Roster (`/officer/roster`)**: Academic-department-scoped roster creation (`POST /department/roster`), editing including programme updates (`PATCH /department/roster/{id}`), CSV upload (`POST /department/roster/upload`), template download (`GET /department/roster/template.csv`), and message toast/notices (*"Security deposits are entered by Accounts."*).
+  - **Lab Catalog (`/officer/lab-catalog`)**: Lab course CRUD (`GET/POST/PATCH /department/lab-courses`), custom workshop management (`GET/POST/PATCH /department/lab-workshops`), and CSV import with `dry_run` preview and `create_missing_offices` options.
+- **Clearance Dossier & Timeline (`/officer/requests/:id`)**:
+  - Multi-approval review cards for all offices assigned to the officer, waiting-time SLA badges, full clearance sign-off matrix in `Asia/Kolkata`, Add Office dispatch modal, request cancellation modal (academic officers), and chronological `<Timeline />` (`GET /department/requests/{request_id}/timeline`) rendered when `!detail.is_limited_view`.
 
-### 3. Chairperson / HoD Portal (`/hod` & `/hod/monitor`)
-- **SLA Monitor (`/hod/monitor`)**: Displays summary KPI cards (`Waiting at offices`, `Overdue (> 24 h)`, `Waiting for you`, `Offices with no officer`), a clickable `Offices Overview` table with 30-day average response hours, pending office chips with waiting duration and SLA tiers (neutral, amber from 75% SLA, red overdue, `No officer assigned`), expandable row timelines (`Timeline`), an `"Ask why"` dialog for pending approvals, and a `"My questions"` tab tracking open, answered, and closed queries.
-- **Approval Queue & Bulk Approval (`/hod`)**: Paginated queue (`GET /hod/queue`) with course filter (`programme_options`), search, row checkboxes + `"Select all matching"` (up to 200), confirmation dialog with course breakdown and required review tick, and skipped-item report (`POST /hod/requests/bulk-decision`).
-- **Clearance Detail & Timeline (`/hod/requests/:id`)**: Full dossier sign-off matrix in `Asia/Kolkata`, chronological `<Timeline />`, add-office modal, and final approve/reject controls.
+### 5.3 Chairperson / HoD Portal (`/hod`, `/hod/monitor`, `/hod/requests/:id`)
+- **SLA Monitor (`/hod/monitor`)**:
+  - **Top 4 KPI Cards**: `Waiting at offices`, `Overdue (> 24 h)`, `Waiting for you` (links directly to `/hod`), and `Offices with no officer`.
+  - **Offices Overview Table (`office_stats`)**: Pending count, overdue count, oldest pending duration, 30-day average response hours, active-officer status; clicking an office filters the request list.
+  - **Request List & Filters**: Desktop table + mobile cards filtered by search, course (`programme_options`), office, waiting status, `Overdue only` checkbox, and page size up to 200. Pending office chips show icon + text + duration (neutral under SLA, amber from 75% SLA, crimson when `overdue`, plus `"No officer assigned"` badge).
+  - **Ask Why & My Questions**: `"Ask why"` dialog on pending office chips (prefilled `"Why is this clearance still pending?"`, `5–500` chars with counter, 409 cooldown/open-query & 429 rate-limit handling, `POST /hod/approvals/{approval_id}/queries`), plus `"My questions"` tab (`GET /hod/queries`) filterable by `OPEN` / `ANSWERED` / `CLOSED`.
+  - **Expandable Row Timeline**: Expanding any student row fetches `GET /hod/requests/{id}/timeline` and renders `<Timeline />` inline.
+- **Approval Queue & Bulk Approval (`/hod`)**:
+  - Paginated queue (`GET /hod/queue`) with course filter (`programme_options`), academic department filter (for multi-department HoDs), search, and page size (25–200).
+  - Row checkboxes, `"Select all on this page"`, `"Select all matching"` (up to 200 with `"First 200 selected, repeat for the rest"` notice), sticky `"Approve selected (N)"` bar, confirmation modal (course breakdown, `"Approvals cannot be undone."`, optional remark max 500, `"I have reviewed these requests"` checkbox), and result table showing approved vs skipped requests and reasons (`POST /hod/requests/bulk-decision`).
+- **Request Detail & Timeline (`/hod/requests/:id`)**:
+  - Sign-off matrix with IST decision timestamps and pending SLA badges, `<Timeline />`, Add Office dispatch modal (`POST /hod/requests/{id}/add-department`), and final approve (certificate issuance) / reject controls.
 
-### 3. Chairperson / HoD Queue & Dossier (`/hod` & `/hod/requests/:id`)
-- **Academic Review Queue**: Reviews clearance dossiers once all parallel department sign-offs have been approved. Supports filtering by academic department and displays a Department column when chairing multiple faculties.
-- **Sign-off Matrix**: Full departmental audit breakdown with status badges, remarks, previous rejection history, and decision timestamps.
-- **Post-Submission Dispatch**: Ability to add extra dealing offices with mandatory justification (`POST /hod/requests/{id}/add-department`).
-- **Final Decision & Issuance**: Grants final approval issuing an immutable UUID certificate code, or rejects dossier back to student with remarks.
+### 5.4 Registrar & Accounts Workspace (`/registrar`, `/registrar/requests/:id`)
+- **Deposit Ledger (`/registrar`)**:
+  - Download template (`GET /registrar/deposit-ledger/template.csv` with `registration_number,deposit_amount`).
+  - Upload CSV with `"Check file (Dry run)"` (`dry_run=true`) or `"Upload ledger"` (`POST /registrar/deposit-ledger/upload`), rendering a row-by-row report (`updated`, `unchanged`, `rejected` with reasons and old/new amounts). Applies only to students whose refund is not yet `VERIFIED` or `PROCESSED`.
+  - Update single student ledger deposit (`PATCH /registrar/roster/{id}/deposit`).
+- **Refund Lifecycle Queue (`/registrar`)**:
+  - Tabs (`To verify`, `To pay`, `Paid`, `Failed`, `All`) with live counts, pending/paid totals strip, ledger badges (`From ledger`), `"Student reported a problem"` discrepancy indicator, and masked CSV export (`GET /registrar/refunds/export.csv`).
+- **Verify Refund Dialog (`/registrar` & `/registrar/requests/:id`)**:
+  - Required `"Security deposit paid by the student (₹)"` numeric input (2 decimals max, `0` to `99,999,999.99`). Pre-fills from `ledger_deposit_amount` (or existing verified deposit if > 0); otherwise stays empty (never pre-fills 0). Zero-deposit requires explicit checkbox confirmation; enforces `0 <= deductions <= deposit_amount`, warns when net refund is ₹0.00, and displays confirmation summary before submitting.
+- **Disbursement & Audited Bank Reveal (`/registrar/requests/:id`)**:
+  - Roster provenance panel (`roster_source`, `roster_created_by_name`).
+  - Audited plain bank account reveal (`POST /registrar/requests/{id}/reveal-bank-details`) with 30-second countdown, manual hide, and 429 protection.
+  - Strict state-governed actions: Verify (`POST .../verify-refund`), Reopen Verification (`POST .../reopen-verification`), Mark Paid with UTR/NEFT reference & date (`POST .../mark-processed`), Mark Failed (`POST .../mark-failed`), Retry Payment (`POST .../retry-payment`), and Resolve Student Issue (`POST .../resolve-issue`).
 
-### 4. Registrar & Accounts Workspace (`/registrar` & `/registrar/requests/:id`)
-- **Reconciliation Queue**: Filter requests by `CLEARED` (awaiting verification) and `REFUND_VERIFIED` (awaiting payment reference).
-- **Roster Provenance Panel**: Inspects student enrollment origin (`roster_source`, `roster_created_by_name`) with the advisory notice: *"Check that the roster entry was created by the student's own department"*.
-- **Audited Bank Details Reveal**: Security modal with confirmation notice (*"This action is recorded in the audit log"*), transient memory display, 30-second countdown auto-hide timer, manual hide action, and 429 rate limit protection.
-- **Verify Refund**: Form enforcing `0 <= deductions <= deposit_amount` with live breakdown calculation.
-- **Mark Processed**: Records bank UTR / NEFT disbursement payment reference.
+### 5.5 Administration (`/admin`, `/admin/offices`, `/admin/structure`, `/admin/users`, `/admin/roster`, `/admin/lab-courses`)
+- **Offices & Staffing Dashboard (`/admin/offices`)**: 5 category tabs, inactive filter, search, staffing health badges (`Needs Officer`, `Needs HoD`), cross-office badges, bulk category update (`POST /admin/departments/bulk-category`), office CRUD, and 409-safe deletion.
+- **Academic Structure (`/admin/structure`)**: Full CRUD tabs for Faculties, Academic Departments, and Programmes with active toggles and reference guards.
+- **Staff Directory (`/admin/users`)**: Role/department/active filters, create staff with multi-department selection (HoDs limited to academic departments; officers require >= 1 office), bulk CSV user upload, department membership add/remove, Google unlink option on email updates, password reset (single-use modal), and activate/deactivate toggles.
+- **Master Roster (`/admin/roster`)**: University-wide roster search, profile edits (`address`, `mobile`), assigned-department updates, and CSV fallback upload. Security deposits remain Accounts-only.
+- **Master Lab Catalog (`/admin/lab-courses`)**: Global lab course viewer/creator and CSV upload with dry run & missing-office reporting.
 
-### 5. Institutional Administration (`/admin`)
-- **Offices & Staffing Dashboard (`/admin/offices`)**:
-  - 5 Category Tabs: `University offices`, `Hostel`, `Labs & Workshops`, `Additional facilities`, `Academic departments`.
-  - Inactive office toggle (`showInactive`), search filter, subject counts for labs, and staffing health badges (`Needs Officer`, `Needs HoD`).
-  - Cross-office badges next to staff names showing other university offices they represent.
-  - Row selection for bulk category modification (`POST /admin/departments/bulk-category`).
-  - Office creation with category selector, office editing, activate/deactivate dialogs, and safe deletion (with 409 handling explaining deactivation).
-- **Academic Structure Management (`/admin/structure`)**:
-  - Dedicated tabs for `Faculties`, `Academic departments`, and `Programmes`.
-  - Complete creation, renaming, and activation/deactivation workflows with department/faculty selectors and API constraint explanations.
-- **Staff & User Directory (`/admin/users`)**:
-  - Filterable by search query, role, department, and active status.
-  - Multi-select department assignment on user creation (officers require $\ge 1$ office; Chairperson / HoD role is strictly restricted to academic departments).
-  - Staff directory displays badges for all assigned departments per user.
-  - User detail panel to view, add, and remove department memberships (protects against removing the last department, advising account deactivation instead).
-  - User profile editing (`PATCH /admin/users/{id}`) for name and email, with Google account unlink option protected by confirmation dialog.
-  - Bulk staff CSV upload with template download supporting pipe-separated departments (e.g. `Library|Sports`), row-by-row report, and one-time credentials export.
-  - On-demand password reset and account activate/deactivate toggle (with self-deactivation protection).
-  - One-time temporary password modal that wipes credentials from memory upon dismissal.
-- **Master Student Roster (`/admin/roster`)**: Fallback student directory search, profile editor, and CSV batch ingestion. Security deposits are entered by Accounts.
-- **Master Lab Catalog (`/admin/lab-courses`)**: Global laboratory course directory, edit dialog, CSV ingestion with dry-run verification preview, missing office creation toggle, and unstaffed office warnings.
-
-### 6. Public Certificate Verification (`/verify`, `/verify/:code`)
-- **Zero-Authentication Verification**: Publicly accessible page for employers and third parties.
-- **QR Code Resolution**: Resolves automatically when scanning the QR code on clearance certificates.
-- **Privacy-Preserving Verification**: Validates certificate authenticity using icons and text, rendering issue date, masked registration number, student programme, and department (never reveals student names, emails, phones, or bank details).
+### 5.6 Public Certificate Verification (`/verify`, `/verify/:code`) & Help (`/help`)
+- Public QR/code verification (`GET /verify/{certificate_code}`) displaying certificate validity, issue date, masked registration number, programme, and academic department without exposing PII or bank details.
+- Built-in student & staff user guide at `/help`.
 
 ---
 
-## 6. Directory Structure
+## 6. Architecture & Tech Stack
 
-```
-frontend/
-├── docs/                   # Viewport audits and screenshots
-├── public/                 # Static assets, SVG favicons, icons
-├── src/
-│   ├── api/                # Modular Axios REST client services
-│   │   ├── admin.js        # Offices, users, bulk staff, roster & lab catalog
-│   │   ├── auth.js         # Login, Google SSO, config, OTP, user profile
-│   │   ├── department.js   # Queue, decisions, roster, lab catalog, dossier
-│   │   ├── hod.js          # HoD queue, dossier, decisions, add office
-│   │   ├── registrar.js    # Refund queue, verification, disbursement, bank reveal
-│   │   ├── student.js      # Declarations, bank details, resubmit, certificate
-│   │   └── verify.js       # Public certificate verification
-│   ├── auth/               # Authentication contexts & route guards
-│   │   ├── AuthContext.jsx # Global JWT auth state, role helpers, logout
-│   │   └── ProtectedRoute.jsx # Role-based route guard & redirect logic
-│   ├── components/         # Reusable UI components & patterns
-│   │   ├── ui/             # Radix UI primitives styled with Tailwind CSS
-│   │   ├── AppShell.jsx    # Responsive shell, wordmark, academic role nav
-│   │   ├── CsvUpload.jsx   # Drag-and-drop CSV uploader, size check, report
-│   │   ├── DataTable.jsx   # TanStack Table v9 wrapper with search & pagination
-│   │   ├── EmptyState.jsx  # Consistent empty state presentation
-│   │   ├── ErrorBoundary.jsx # Global React error boundary with diagnostic display
-│   │   ├── StatusBadge.jsx # Color-coded status pills with Lucide icons
-│   │   └── StepTimeline.jsx # Visual multi-step clearance progress indicator
-│   ├── hooks/              # Custom React hooks
-│   │   ├── useAuthConfig.js    # TanStack Query hook loading /auth/config once at startup
-│   │   └── useDocumentTitle.js # View-specific document title updater
-│   ├── lib/                # Shared utilities and configurations
-│   │   ├── axios.js        # Axios instance with 401 session-expired interceptor
-│   │   └── utils.js        # Class name merge utilities (clsx + twMerge)
-│   ├── pages/              # View layer organized by user role
-│   │   ├── admin/          # Admin offices, structure, users directory, roster & lab fallbacks
-│   │   │   ├── AdminOfficesPage.jsx
-│   │   │   ├── AdminAcademicStructurePage.jsx
-│   │   │   ├── AdminUsersPage.jsx
-│   │   │   ├── AdminRosterPage.jsx
-│   │   │   └── AdminLabCoursesPage.jsx
-│   │   ├── hod/            # HoD queue and audit detail review
-│   │   │   ├── HodQueuePage.jsx
-│   │   │   └── HodRequestDetailPage.jsx
-│   │   ├── officer/        # Department clearance queue, roster & lab catalog
-│   │   │   ├── OfficerQueuePage.jsx
-│   │   │   ├── OfficerRosterPage.jsx
-│   │   │   ├── OfficerLabCatalogPage.jsx
-│   │   │   └── OfficerRequestDetailPage.jsx
-│   │   ├── public/         # Landing, Login, Signup, Verify, Help, ChangePassword, 404, 403
-│   │   │   ├── LandingPage.jsx
-│   │   │   ├── LoginPage.jsx
-│   │   │   ├── SignupPage.jsx
-│   │   │   ├── VerifyPage.jsx
-│   │   │   ├── HelpPage.jsx
-│   │   │   ├── ChangePasswordPage.jsx
-│   │   │   ├── NotFoundPage.jsx
-│   │   │   └── ForbiddenPage.jsx
-│   │   ├── registrar/      # Refund reconciliation & audited bank reveal
-│   │   │   ├── RegistrarRefundPage.jsx
-│   │   │   └── RegistrarRequestDetailPage.jsx
-│   │   └── student/        # Student dashboard, timeline, bank modal
-│   │       ├── StudentDashboard.jsx
-│   │       └── StudentApplyPage.jsx
-│   ├── App.jsx             # Router, Suspense fallbacks, QueryClient provider
-│   ├── main.jsx            # Application bootstrap with typography styles
-│   └── index.css           # Tailwind base styles and Minimalist White tokens
-├── jsconfig.json           # Path alias configuration (@ -> ./src)
-├── tailwind.config.js      # Custom theme colors, typography, borders
-├── vite.config.js          # Vite configuration with React and path resolution
-└── package.json            # Dependencies and scripts
-```
+| Layer | Technology / Module | Role |
+| :--- | :--- | :--- |
+| **UI Runtime** | React 19 + Vite 8 + React Router v7 | Client SPA with route-level `lazy()` code splitting |
+| **Server State** | TanStack Query v5 + TanStack Table v9 | API caching, invalidation, and paginated data tables |
+| **Forms & Notifications** | React Hook Form + Sonner + Lucide React | Validation hooks, toast feedback, and consistent iconography |
+| **Styling & Components** | Tailwind CSS + Radix UI primitives (`src/components/ui/`) | Editorial light theme (`#ffffff` canvas, `#f5f5f5` surfaces, `#e03127` institutional crimson accent, `#58595b` charcoal copy, `DM Serif Display` + `Source Sans 3` fonts) |
+| **Landing Motion** | GSAP + Lenis (dynamically imported) | Subtle hero entrance and smooth scroll strictly on `/` (honors `prefers-reduced-motion`) |
+| **Branding Config** | `src/config/brand.js` | Centralized `APP_NAME`, `TAGLINE`, and `FOOTER_DISCLAIMER` |
+| **Time & SLA Helpers** | `src/lib/time.js` | `Asia/Kolkata` IST formatters, human durations, SLA visual tiers (`DEFAULT_SLA_HOURS = 24`) |
+| **Shared Components** | `src/components/Timeline.jsx`, `AppShell.jsx`, `DataTable.jsx`, `CsvUpload.jsx`, `StatusBadge.jsx` | Vertical event timeline, white header navigation, tables, CSV dry-run uploader |
 
 ---
 
-## 7. Design System & Polish
+## 7. Quality Checks
 
-- **Theme**: "Premium Minimalist White" — crisp pure white backgrounds (`#FFFFFF`), subtle zinc borders (`#E4E4E7`), high-contrast typography (`#09090B`), and restrained brand cobalt accents (`#2563EB`).
-- **Typography**: Syne for headings (`font-heading`) and Inter for body text (`font-sans`).
-- **Page Transitions**: Snappy transitions under 300 ms (`transition-colors duration-150 / duration-200`).
-- **Motion Restraint**: Lenis smooth scrolling and GSAP animations are **dynamically imported** exclusively on the public Landing route (`/`). All dashboards remain lightweight and calm. Respects `prefers-reduced-motion: reduce`.
-- **Accessibility & Focus**: High-contrast `:focus-visible` rings on all interactive inputs and buttons, ARIA landmark semantics, Radix UI focus-trapping dialogs, and WCAG AA contrast compliance.
-- **Session Lifecycle**: 401 response interceptor in `axios.js` automatically purges expired tokens and smoothly routes back to `/login` with an informational toast.
+Three automated verification scripts guard production quality and run automatically during `npm run build` (plus contract check before deployment):
+- **`check:leaks`** (`scripts/check_leaks.mjs`): Ensures built `dist/` files do not ship placeholder domains or development flags (`example.edu`, `DEMO2026`, `dev_otp`).
+- **`check:wording`** (`scripts/check_wording.mjs`): Blocks unintended internal jargon, stack names, or unapproved legacy branding inside `src/` and `index.html`.
+- **`check:contract`** (`scripts/check_contract.mjs`): Parses all Axios requests in `src/api/*.js` via AST and verifies 100% route, HTTP method, and request-body field alignment against live `http://localhost:8000/openapi.json`.
 
 ---
 
-## 8. Screenshots & Visual Verification
+## 8. CORS Note for Local Browser Testing
 
-> **Synthetic Data Requirement**: All screenshots and walkthrough captures must be generated strictly using synthetic seed accounts (`@example.edu` or unseeded demo students). Never capture or publish production student records or unmasked financial details.
-
-Screenshots and viewport responsive audits across desktop (`1280px`), tablet (`768px`), and mobile (`375px`) are archived under `frontend/docs/screens/`.
+The local backend CORS allowlist permits `http://localhost:5173`, not `http://127.0.0.1:5173`. Always open and test the frontend at **`http://localhost:5173`** when connecting to the local backend at `http://localhost:8000`.

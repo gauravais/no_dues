@@ -15,7 +15,7 @@ export function ForbiddenPage() {
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-600 mb-6">
         <ShieldAlert className="h-8 w-8" />
       </div>
-      <h1 className="font-heading text-4xl font-extrabold tracking-tight text-foreground mb-2">
+      <h1 className="font-heading text-4xl font-normal tracking-tight text-foreground mb-2">
         403 — Access Forbidden
       </h1>
       <p className="text-sm text-muted-foreground max-w-md mb-8">

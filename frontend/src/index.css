@@ -1,63 +1,74 @@
 @import "tw-animate-css";
-@import "@fontsource-variable/geist";
 @tailwind base; /* wording-ok */
 @tailwind components; /* wording-ok */
 @tailwind utilities; /* wording-ok */
 
 @layer base {
   :root {
-    --font-heading: 'Syne', sans-serif;
-    --font-sans: 'Inter', sans-serif;
+    --font-heading: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
 
-    /* Base Palette: Pure Minimalist White */
-    --background: 0 0% 100%;           /* #ffffff */
-    --foreground: 240 10% 3.9%;        /* #09090b */
-    --card: 0 0% 100%;                 /* #ffffff */
-    --card-foreground: 240 10% 3.9%;   /* #09090b */
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    /* Primary: Institutional Crimson (#e03127) */
+    --primary: 2 73% 52%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Primary: Solid Black fill with White text */
-    --primary: 0 0% 0%;                /* #000000 */
-    --primary-foreground: 0 0% 100%;   /* #ffffff */
-
-    /* Secondary & Muted */
-    --secondary: 240 4.8% 95.9%;       /* #f4f4f5 */
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;           /* #f4f4f5 */
-    --muted-foreground: 240 3.8% 46.1%;/* #71717a */
-
-    /* Restrained Accent: Deep Indigo / Cobalt for key CTAs and highlights */
-    --brand: 221 83% 53%;              /* #2563eb */
+    /* Brand accent (single-hue discipline) */
+    --brand: 2 73% 52%;
     --brand-foreground: 0 0% 100%;
-    --brand-subtle: 214 95% 93%;       /* #dbeafe */
+    --brand-subtle: 2 73% 95%;        /* #fde8e7 */
 
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    /* Secondary & Muted (#f5f5f5 structural grey) */
+    --secondary: 0 0% 96%;            /* #f5f5f5 */
+    --secondary-foreground: 0 0% 36%; /* #5c5c5c */
+    --muted: 0 0% 96%;                /* #f5f5f5 */
+    --muted-foreground: 0 0% 44%;     /* #707070 */
 
-    /* Semantic Status */
-    --destructive: 0 84.2% 60.2%;      /* #ef4444 */
+    /* Accent hover state */
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 36%;
+
+    /* Foreground / Text — Charcoal (#58595b) */
+    --foreground: 338 2% 35%;         /* #58595b */
+    --card-foreground: 338 2% 35%;
+    --popover-foreground: 338 2% 35%;
+
+    /* Background — Pure White */
+    --background: 0 0% 100%;
+    --card: 0 0% 100%;
+    --popover: 0 0% 100%;
+
+    /* Borders — Hairline (#e6e7ea) & Medium (#a7a8aa) */
+    --border: 225 7% 91%;             /* #e6e7ea */
+    --input: 225 7% 91%;              /* #e6e7ea */
+    --border-mid: 225 2% 66%;         /* #a7a8aa */
+
+    /* Accessibility focus amber (#ffc689) */
+    --ring: 33 100% 76%;              /* #ffc689 */
+
+    /* Semantic status */
+    --destructive: 0 84.2% 60.2%;     /* #ef4444 */
     --destructive-foreground: 0 0% 100%;
 
-    /* Borders & Rings */
-    --border: 220 13% 91%;             /* #e5e7eb */
-    --input: 220 13% 91%;              /* #e5e7eb */
-    --ring: 240 5.9% 10%;              /* #18181b */
-    --radius: 0.625rem;
+    --radius: 0.25rem;
   }
 
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
+    font-size: 16px;
+    line-height: 1.6;
   }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    font-weight: 400;
   }
-  
+
   /* Fallback visibility for text reveal elements */
   .reveal-text {
     opacity: 1;

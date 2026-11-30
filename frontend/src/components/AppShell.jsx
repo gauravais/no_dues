@@ -126,28 +126,28 @@ export function AppShell({ children }) {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-40 w-full bg-white border-b border-[hsl(var(--border))]">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Brand Wordmark */}
-          <div className="flex items-center gap-6">
-            <Link to="/" className="flex items-center gap-2">
-              <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-black uppercase">
+          <div className="flex items-center gap-6 min-w-0">
+            <Link to="/" className="flex items-center gap-2 shrink-0">
+              <span className="text-[hsl(var(--primary))] font-heading font-normal text-lg tracking-wide">
                 {APP_NAME}
               </span>
             </Link>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden md:flex items-center gap-2 flex-wrap">
               {navLinks.map((link) => {
                 const isActive = location.pathname === link.path
                 return (
                   <Link
                     key={link.path}
                     to={link.path}
-                    className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors ${
+                    className={`px-2 py-1 transition-colors text-sm whitespace-nowrap ${
                       isActive
-                        ? 'bg-zinc-100 text-zinc-900 font-semibold'
-                        : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50'
+                        ? 'text-[hsl(var(--primary))] underline underline-offset-4 decoration-[hsl(var(--primary))]'
+                        : 'text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]'
                     }`}
                   >
                     {link.label}
@@ -158,14 +158,14 @@ export function AppShell({ children }) {
           </div>
 
           {/* Right Section: User & Sign Out */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-3 shrink-0">
             {user ? (
               <div className="flex items-center gap-3">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-zinc-100 transition-colors text-left focus:outline-hidden"
+                      className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-[hsl(var(--muted))] transition-colors text-left focus:outline-hidden text-[hsl(var(--foreground))]"
                     >
                       <div className="text-right">
                         <div className="text-xs font-semibold text-zinc-900 leading-none">
@@ -269,7 +269,7 @@ export function AppShell({ children }) {
                 <Button
                   size="sm"
                   onClick={() => navigate('/signup')}
-                  className="text-xs bg-black text-white hover:bg-zinc-800"
+                  className="text-xs bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--primary))]/90"
                 >
                   Student Sign Up
                 </Button>
@@ -281,14 +281,18 @@ export function AppShell({ children }) {
           <div className="flex md:hidden items-center gap-2">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]"
+                >
                   <Menu className="h-5 w-5" />
                   <span className="sr-only">Toggle navigation menu</span>
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-72 bg-white p-6">
-                <SheetHeader className="text-left border-b border-zinc-100 pb-4 mb-4">
-                  <SheetTitle className="font-heading font-bold text-lg text-black uppercase">
+                <SheetHeader className="text-left border-b border-[hsl(var(--border))] pb-4 mb-4">
+                  <SheetTitle className="font-heading font-normal text-lg tracking-wide text-[hsl(var(--primary))]">
                     {APP_NAME}
                   </SheetTitle>
                   {user && (
@@ -327,10 +331,10 @@ export function AppShell({ children }) {
                         key={link.path}
                         to={link.path}
                         onClick={() => setMobileOpen(false)}
-                        className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                        className={`px-3 py-2 text-sm transition-colors ${
                           isActive
-                            ? 'bg-zinc-100 text-black font-semibold'
-                            : 'text-zinc-600 hover:bg-zinc-50'
+                            ? 'text-[hsl(var(--primary))] underline underline-offset-4 decoration-[hsl(var(--primary))] bg-[hsl(var(--brand-subtle))]'
+                            : 'text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] hover:bg-[hsl(var(--muted))]'
                         }`}
                       >
                         {link.label}
@@ -390,7 +394,7 @@ export function AppShell({ children }) {
                           setMobileOpen(false)
                           navigate('/signup')
                         }}
-                        className="w-full text-xs bg-black text-white"
+                        className="w-full text-xs bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--primary))]/90"
                       >
                         Student Sign Up
                       </Button>
@@ -409,15 +413,15 @@ export function AppShell({ children }) {
       </main>
 
       {/* Minimal Footer */}
-      <footer className="border-t border-border bg-white py-6">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+      <footer className="border-t border-[hsl(var(--border))] bg-white py-6 text-[hsl(var(--muted-foreground))] text-sm">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p>{FOOTER_DISCLAIMER}</p>
           <div className="flex items-center gap-4">
-            <Link to="/help" className="hover:text-foreground underline underline-offset-4">
-              Help & Guide
+            <Link to="/help" className="text-[hsl(var(--primary))] underline-offset-2 hover:underline">
+              Help &amp; Guide
             </Link>
             <span>•</span>
-            <Link to="/verify" className="hover:text-foreground underline underline-offset-4">
+            <Link to="/verify" className="text-[hsl(var(--primary))] underline-offset-2 hover:underline">
               Public Verification
             </Link>
           </div>
@@ -428,7 +432,7 @@ export function AppShell({ children }) {
       <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-heading text-lg font-bold">
+            <AlertDialogTitle className="font-heading text-lg font-normal">
               Sign out of your session?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-xs text-muted-foreground">
@@ -439,7 +443,7 @@ export function AppShell({ children }) {
             <AlertDialogCancel className="text-xs">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmLogout}
-              className="bg-primary text-primary-foreground hover:bg-zinc-800 text-xs font-semibold"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold"
             >
               Sign Out
             </AlertDialogAction>

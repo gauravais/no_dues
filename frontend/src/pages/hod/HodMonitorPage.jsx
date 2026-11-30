@@ -284,7 +284,7 @@ export default function HodMonitorPage() {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+            <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-foreground">
               Pending Clearance &amp; SLA Monitor
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
