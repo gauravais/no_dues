@@ -4,7 +4,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { authApi } from '@/api/auth'
 import { useAuthConfig } from '@/hooks/useAuthConfig'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { APP_NAME, TAGLINE } from '@/config/brand'
+import { AuthLayout } from './PublicBrand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,9 +17,6 @@ import {
   Mail,
   ArrowRight,
   Sparkles,
-  Zap,
-  ShieldCheck,
-  CreditCard,
   ChevronDown,
   AlertTriangle,
   ShieldAlert,
@@ -263,7 +260,7 @@ export function LoginPage() {
           text: 'continue_with',
           shape: 'rectangular',
           logo_alignment: 'left',
-          width: 320,
+          width: Math.min(320, Math.max(200, googleBtnContainerRef.current.clientWidth)),
         })
       } catch (err) {
         console.error('Failed to initialize Google button:', err)
@@ -374,74 +371,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50/50 flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left Column: Brand & Workflow Briefing Panel (Desktop) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between space-y-8 pr-4">
-          <div className="space-y-4">
-            <Link to="/" className="inline-block group">
-              <span className="font-heading font-normal text-2xl tracking-wide text-[hsl(var(--primary))] transition-opacity group-hover:opacity-80">
-                {APP_NAME}
-              </span>
-            </Link>
-            <h2 className="font-heading text-2xl font-normal tracking-tight text-foreground leading-snug">
-              Clearance workflow for students of Shri Vishwakarma Skill University.
-            </h2>
-            <p className="text-xs text-zinc-600 leading-relaxed">
-              {TAGLINE}
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-white border border-border shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-900 shrink-0">
-                <Zap className="w-4 h-4" />
-              </div>
-              <div className="text-xs">
-                <span className="font-semibold text-zinc-900 block">Single Sign-On</span>
-                <span className="text-zinc-500 leading-snug">
-                  Students and staff sign in with their university Google account.
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-white border border-border shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-900 shrink-0">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div className="text-xs">
-                <span className="font-semibold text-zinc-900 block">Chairperson (HoD) Sign-off</span>
-                <span className="text-zinc-500 leading-snug">
-                  Official tamper-proof digital certificate with QR code verification.
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-white border border-border shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-900 shrink-0">
-                <CreditCard className="w-4 h-4" />
-              </div>
-              <div className="text-xs">
-                <span className="font-semibold text-zinc-900 block">Automated Security Deposit Refund</span>
-                <span className="text-zinc-500 leading-snug">
-                  Direct bank credit post accounts reconciliation.
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Authentication Card */}
-        <div className="lg:col-span-7 w-full max-w-md mx-auto space-y-4">
-          <div className="text-center lg:hidden mb-4">
-            <Link to="/" className="inline-block">
-              <span className="font-heading font-normal text-2xl tracking-wide text-[hsl(var(--primary))]">
-                {APP_NAME}
-              </span>
-            </Link>
-            <p className="text-xs text-zinc-500 mt-1">{TAGLINE}</p>
-          </div>
-
+    <AuthLayout>
           {/* Optional notice banner (e.g. redirected from /signup) */}
           {noticeMessage && (
             <div className="p-3.5 rounded-xl border border-blue-200 bg-blue-50 text-blue-950 text-xs flex items-start gap-2.5 shadow-2xs">
@@ -502,7 +432,7 @@ export function LoginPage() {
 
           <Card className="border-border bg-white shadow-card">
             <CardHeader className="p-6 pb-4">
-              <CardTitle className="text-lg font-bold">Portal Sign In</CardTitle>
+              <CardTitle className="text-lg font-bold">Welcome back.</CardTitle>
               <CardDescription className="text-xs">
                 {isGoogleAvailable
                   ? 'Continue with your institutional Google account or enter staff credentials.'
@@ -518,7 +448,7 @@ export function LoginPage() {
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <div
                       ref={googleBtnContainerRef}
-                      className={`w-full flex justify-center min-h-[44px] ${
+                      className={`nd-google-container w-full flex justify-center min-h-[44px] ${
                         googleCooldownSeconds > 0 || googleLoading
                           ? 'opacity-50 pointer-events-none'
                           : ''
@@ -629,7 +559,6 @@ export function LoginPage() {
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
                             className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-700 transition-colors"
-                            tabIndex={-1}
                             aria-label="Toggle password visibility"
                           >
                             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -721,7 +650,6 @@ export function LoginPage() {
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-700 transition-colors"
-                        tabIndex={-1}
                         aria-label="Toggle password visibility"
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -806,9 +734,7 @@ export function LoginPage() {
               </div>
             </details>
           )}
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   )
 }
 
