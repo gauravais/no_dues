@@ -1,509 +1,233 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { APP_NAME, TAGLINE, FOOTER_DISCLAIMER } from '@/config/brand'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { StatusBadge } from '@/components/StatusBadge'
+import { FOOTER_DISCLAIMER } from '@/config/brand'
+import { PublicBrand } from './PublicBrand'
 import {
-  ArrowRight,
-  ShieldCheck,
-  Zap,
-  CreditCard,
-  QrCode,
-  CheckCircle2,
-  AlertTriangle,
-  FileCheck2,
-  ChevronRight,
+  ArrowDown, ArrowRight, ArrowUpRight, Banknote, BookOpen, Building2,
+  Check, CheckCircle2, ChevronDown, Clock3, FileCheck2, GraduationCap,
+  LayoutDashboard, LockKeyhole, Menu, Monitor, QrCode, ShieldCheck, UserCheck, Wallet, X,
+  ClipboardList, Code2, FileText, Layers, ListChecks, MessageSquare, Users, Workflow,
 } from 'lucide-react'
 
-const DEPARTMENTS_MARQUEE = [
-  'Skill Faculties & Academic Departments',
-  'Central University Library',
-  'Sports & Gymnasium Section',
-  'Hostel Office (Boys & Girls)',
-  'Robotics & Automation Lab',
-  'Electronics & IoT Workshop',
-  'Dean Student Welfare Section',
-  'Registrar & Accounts Office',
+const departments = [
+  { name: 'Central Library', icon: BookOpen, status: 'Cleared' },
+  { name: 'Computer Lab', icon: Monitor, status: 'Cleared' },
+  { name: 'Hostel Office', icon: Building2, status: 'Cleared' },
+  { name: 'Sports Section', icon: CheckCircle2, status: 'In review' },
 ]
 
-const WORKFLOW_STEPS = [
+const steps = [
+  { icon: UserCheck, title: 'Sign in & apply', text: 'Use your university account. Submit your clearance application and bank details for the deposit refund.' },
+  { icon: LayoutDashboard, title: 'Track every office', text: 'Requests reach the applicable departments in parallel. View approvals, remarks and actions in one place.' },
+  { icon: FileCheck2, title: 'Receive your certificate', text: 'After departmental clearance, the Chairperson reviews your application and issues the digital certificate.' },
+  { icon: Wallet, title: 'Follow your refund', text: 'The Accounts and Registrar teams reconcile eligible deductions and record your refund payment reference.' },
+]
+
+const challenges = [
+  { icon: FileText, before: 'Collecting signatures on paper', after: 'Submit a single digital clearance request to the applicable offices.' },
+  { icon: Clock3, before: 'Visiting office after office', after: 'Departments review the request in parallel, with progress visible in one place.' },
+  { icon: MessageSquare, before: 'Unclear pending dues and follow-ups', after: 'Read individual office remarks and resubmit only where action is required.' },
+  { icon: Wallet, before: 'Uncertainty about deposit refunds', after: 'Follow deductions, reconciliation and the recorded bank payment reference.' },
+]
+
+const teamPhotos = import.meta.glob('../../assets/team/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const developers = [
   {
-    step: '01',
-    title: 'University Google Sign-In',
-    desc: 'Sign in with your university Google account (@svsu.ac.in) and register bank details. Security deposits are returned directly to this account.',
-    icon: CreditCard,
+    name: 'Gaurav',
+    initials: 'G',
+    filename: 'gaurav',
+    role: 'Project Developer',
+    bio: 'Co-developer of Student No Dues, working toward a more organized and transparent clearance experience for students and campus offices.',
   },
   {
-    step: '02',
-    title: 'Parallel Reviews',
-    desc: 'Clearance requests dispatch to Library, Sports, Hostel, Assigned Labs, and Academic offices at the exact same moment.',
-    icon: Zap,
-  },
-  {
-    step: '03',
-    title: 'Chairperson Review',
-    desc: 'Once every department approves, the Academic Chairperson (HoD) verifies the dossier and generates an official UUID certificate.',
-    icon: ShieldCheck,
-  },
-  {
-    step: '04',
-    title: 'Refund Disbursed',
-    desc: 'Accounts & Registrar verify eligible security deposit deductions and record the bank UTR/NEFT payment reference.',
-    icon: FileCheck2,
+    name: 'Hitesh Khutela',
+    initials: 'HK',
+    filename: 'hitesh-khutela',
+    role: 'Full-stack Developer',
+    bio: 'Computer Science student with an interest in full-stack development and AI. Co-developer of Student No Dues, building practical, user-focused digital solutions.',
   },
 ]
 
-const PREVIEW_DEPARTMENTS = [
-  { name: 'Library', status: 'APPROVED', remarks: 'All books returned' },
-  { name: 'Sports Section', status: 'APPROVED', remarks: 'Kit returned' },
-  { name: 'Computer Lab / Centre', status: 'APPROVED', remarks: 'Equipments verified' },
-  { name: 'General Branch', status: 'APPROVED', remarks: 'No transport dues' },
-  { name: 'Hostel Office', status: 'APPROVED', remarks: 'Room vacated' },
-  { name: 'Dean Student Welfare', status: 'APPROVED', remarks: 'Cleared' },
-  { name: 'N.S.S. Section', status: 'APPROVED', remarks: 'Cleared' },
-  { name: 'R&S Branch', status: 'APPROVED', remarks: 'Documents verified' },
-  { name: 'Academic Department', status: 'PENDING', remarks: 'Under department review' },
-  { name: 'Account Section', status: 'REJECTED', remarks: 'Lab breakage fine: Rs. 150' },
+const faqs = [
+  ['Who can use the portal?', 'Students whose records are available in the student roster, and authorized university staff.'],
+  ['How do I sign in?', 'Use your institutional Google account when Google sign-in is available. Authorized staff may also use their assigned email and password. Registration options depend on the portal configuration.'],
+  ['What if an office flags a pending due?', 'Check the office remarks in your dashboard, complete the requested action and resubmit to the relevant office. Other completed approvals remain visible.'],
+  ['Do I have to apply separately to every department?', 'No. The portal dispatches your application to applicable service offices and your academic department in parallel. Clear any flagged dues and resubmit only to the office that needs action.'],
+  ['How do staff review applications?', 'Authorized officers review their office queues. Chairpersons can monitor pending reviews, follow up with offices and complete final clearance when requirements are satisfied.'],
+  ['Can someone verify my certificate?', 'Yes. The verification page accepts a certificate code. The QR code on an issued certificate links to the verification process.'],
+  ['Is Student No Dues an official university website?', 'Student No Dues is a student-built pilot designed to simplify campus clearance. It is not an official university system.'],
+  ['When will my security deposit be refunded?', 'Refund eligibility and payment depend on clearance and the Accounts and Registrar reconciliation process. Follow the recorded status in your dashboard.'],
 ]
 
-export function LandingPage() {
-  useDocumentTitle('Clearance Portal')
-  const heroRef = useRef(null)
-
-  // Lazy load GSAP & Lenis strictly on this route when reduced motion is NOT requested
+function Reveal({ children, className = '' }) {
+  const ref = useRef(null)
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (!prefersReducedMotion) {
-      let lenisInstance = null
-      let rafId = null
-
-      Promise.all([import('lenis'), import('gsap')]).then(([LenisModule, gsapModule]) => {
-        const Lenis = LenisModule.default || LenisModule
-        const gsap = gsapModule.gsap || gsapModule.default
-
-        lenisInstance = new Lenis({
-          duration: 1.0,
-          smoothWheel: true,
-        })
-
-        function raf(time) {
-          lenisInstance?.raf(time)
-          rafId = requestAnimationFrame(raf)
-        }
-        rafId = requestAnimationFrame(raf)
-
-        if (heroRef.current) {
-          gsap.fromTo(
-            heroRef.current.querySelectorAll('.reveal-text'),
-            { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, duration: 0.7, stagger: 0.12, ease: 'power2.out', clearProps: 'transform' }
-          )
-        }
-      }).catch(() => {
-        // Fallback gracefully without animations
-      })
-
-      return () => {
-        if (rafId) {
-          cancelAnimationFrame(rafId)
-        }
-        if (lenisInstance) {
-          lenisInstance.destroy()
-        }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+    const node = ref.current
+    if (!node) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        node.classList.add('nd-revealed')
+        observer.disconnect()
       }
-    }
+    }, { threshold: 0.12 })
+    node.classList.add('nd-reveal-ready')
+    observer.observe(node)
+    return () => observer.disconnect()
   }, [])
+  return <div ref={ref} className={`nd-reveal ${className}`}>{children}</div>
+}
 
+function ClearancePreview() {
   return (
-    <div className="min-h-screen bg-white text-[hsl(var(--foreground))] font-sans selection:bg-[hsl(var(--primary))] selection:text-white">
-      {/* Sticky Navigation Bar with Frosted Glass Blur */}
-      <header className="sticky top-0 z-40 w-full border-b border-[hsl(var(--border))] bg-white/90 backdrop-blur-md transition-all">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2 group">
-            <span className="font-heading font-normal text-lg sm:text-xl tracking-wide text-[hsl(var(--primary))] transition-opacity group-hover:opacity-85">
-              {APP_NAME}
-            </span>
-          </Link>
-
-          <nav className="flex items-center gap-2 sm:gap-3">
-            <Link
-              to="/verify"
-              className="text-xs sm:text-sm font-medium text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] px-2.5 py-1.5 transition-colors"
-            >
-              Verify Certificate
-            </Link>
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="text-xs border-[hsl(var(--border-mid))] text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]"
-            >
-              <Link to="/login">Sign In</Link>
-            </Button>
-            <Button
-              asChild
-              size="sm"
-              className="text-xs bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              <Link to="/login">Student Sign In</Link>
-            </Button>
-          </nav>
+    <div className="nd-product-stage">
+      <div className="nd-stage-grid" aria-hidden="true" />
+      <div className="nd-stage-ring" aria-hidden="true" />
+      <div className="nd-product-card">
+        <div className="nd-preview-top"><span><span className="nd-preview-logo"><ShieldCheck size={18} /></span> Student workspace</span><span className="nd-preview-tag">Illustrative preview</span></div>
+        <div className="nd-preview-main">
+          <div className="nd-preview-heading"><div><small>YOUR CLEARANCE</small><h2>Almost there.</h2><p>Track every step of your request.</p></div><div className="nd-progress-ring"><strong>80<small>%</small></strong></div></div>
+          <div className="nd-progress-caption"><span>Department approvals</span><strong>8 of 10 cleared</strong></div>
+          <div className="nd-progress-track"><span /></div>
+          <div className="nd-preview-departments">
+            {departments.map(({ name, icon: Icon, status }) => <div className="nd-dept" key={name}><span className="nd-dept-icon"><Icon size={17} /></span><strong>{name}</strong><span className={`nd-status ${status === 'Cleared' ? 'nd-cleared' : 'nd-pending'}`}>{status === 'Cleared' ? <Check size={13} /> : <Clock3 size={13} />}{status}</span></div>)}
+          </div>
+          <div className="nd-preview-footer"><span><LockKeyhole size={14} /> Student-specific status</span><span>4 of 10 offices shown</span></div>
         </div>
-      </header>
-
-      {/* Hero Section */}
-      <section
-        ref={heroRef}
-        className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28 border-b border-[hsl(var(--border))] bg-gradient-to-b from-zinc-50/50 to-white"
-      >
-        <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          {/* Eyebrow Pill */}
-          <div className="reveal-text inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[hsl(var(--border))] bg-white shadow-2xs text-xs font-medium text-zinc-800 mb-6">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Digital Security Deposit Refund &amp; Clearance System</span>
-          </div>
-
-          {/* Main Headline */}
-          <h1 className="reveal-text font-heading text-4xl sm:text-6xl lg:text-7xl font-normal tracking-tight text-zinc-900 leading-[1.08] mb-6">
-            Autonomous university clearance.
-            <br />
-            <span className="text-zinc-400 font-normal">Zero paper forms.</span>
-          </h1>
-
-          {/* Subheading */}
-          <p className="reveal-text text-base sm:text-lg text-[hsl(var(--foreground))] max-w-2xl mx-auto mb-8 leading-relaxed font-normal">
-            {TAGLINE} Designed as a parallel departmental clearance workflow for students of Shri Vishwakarma Skill University — apply once, track reviews, and receive your deposit refund.
-          </p>
-
-          {/* Dual CTAs with Strict Hierarchy */}
-          <div className="reveal-text flex flex-col sm:flex-row items-center justify-center gap-3 mb-16">
-            <Button
-              asChild
-              size="lg"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 font-medium h-11 px-6 gap-2 w-full sm:w-auto text-sm"
-            >
-              <Link to="/login">
-                Apply for Clearance <ArrowRight className="w-4 h-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="text-sm font-medium h-11 px-6 border-[hsl(var(--border-mid))] text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] w-full sm:w-auto"
-            >
-              <Link to="/login">Portal Login</Link>
-            </Button>
-          </div>
-
-          {/* In-Code Product Visual (Stylized Clearance Dossier Card with 10 Parallel Departments) */}
-          <div className="reveal-text mx-auto max-w-4xl text-left">
-            <div className="rounded-xl border border-[hsl(var(--border))] bg-white p-4 sm:p-6 shadow-card ring-1 ring-zinc-900/5 transition-all">
-              {/* Card Topbar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[hsl(var(--border))] gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-[hsl(var(--primary))] text-white flex items-center justify-center font-heading text-sm shrink-0">
-                    G
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-heading text-base font-normal text-zinc-900">
-                        Garvit
-                      </span>
-                      <span className="text-xs font-mono text-[hsl(var(--muted-foreground))]">
-                        (Reg: 2024CS042)
-                      </span>
-                    </div>
-                    <span className="text-xs text-[hsl(var(--muted-foreground))] block">
-                      University Degree Programme • Academic Department
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 border-l-4 border-[hsl(var(--primary))] pl-2.5">
-                  <Badge variant="outline" className="bg-[hsl(var(--brand-subtle))] text-[hsl(var(--primary))] border-[hsl(var(--border))] text-xs py-0.5">
-                    Status Preview
-                  </Badge>
-                  <StatusBadge status="ACTION_NEEDED" size="sm" />
-                </div>
-              </div>
-
-              {/* Progress Bar & Counter */}
-              <div className="py-4 space-y-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="font-medium text-zinc-800">Departmental Clearances Dispatched</span>
-                  <span className="font-mono font-semibold text-zinc-900">8 of 10 Approved (80%)</span>
-                </div>
-                <div className="h-2 w-full bg-[hsl(var(--secondary))] overflow-hidden">
-                  <div className="h-full bg-[hsl(var(--primary))] transition-all" style={{ width: '80%' }} />
-                </div>
-              </div>
-
-              {/* Parallel Department Reviews Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2">
-                {PREVIEW_DEPARTMENTS.map((dept, i) => (
-                  <div
-                    key={i}
-                    className={`p-2.5 border text-xs flex flex-col justify-between transition-colors ${
-                      dept.status === 'APPROVED'
-                        ? 'bg-[hsl(var(--secondary))]/70 border-[hsl(var(--border))]'
-                        : dept.status === 'REJECTED'
-                        ? 'bg-rose-50/80 border-rose-200'
-                        : 'bg-white border-[hsl(var(--border))]'
-                    }`}
-                  >
-                    <div>
-                      <div className="font-medium text-zinc-900 text-[11px] leading-tight mb-1 truncate">
-                        {dept.name}
-                      </div>
-                      <div className="text-[10px] text-[hsl(var(--muted-foreground))] line-clamp-1">
-                        {dept.remarks}
-                      </div>
-                    </div>
-                    <div className="mt-2 flex items-center justify-between">
-                      <StatusBadge status={dept.status} size="sm" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Visual Action Callout */}
-              <div className="mt-4 pt-3 border-t border-[hsl(var(--border))] flex flex-col sm:flex-row items-center justify-between text-xs text-[hsl(var(--muted-foreground))] gap-2">
-                <span className="flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-[hsl(var(--primary))] shrink-0" />
-                  <span>1 office flagged dues. Student resubmits only to Account Section.</span>
-                </span>
-                <span className="font-mono text-[11px] shrink-0">
-                  Real-time status updates every 30s
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Infinite Department Marquee Ticker */}
-      <section className="border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary))] py-4 overflow-hidden">
-        <div className="flex w-max animate-marquee space-x-8">
-          {[...DEPARTMENTS_MARQUEE, ...DEPARTMENTS_MARQUEE].map((dept, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-3 text-xs font-medium text-[hsl(var(--foreground))] uppercase tracking-widest shrink-0"
-            >
-              <span>{dept}</span>
-              <span className="text-[hsl(var(--primary))]">•</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* "How It Works" Section with Flat #f5f5f5 Cards & Crimson Partial Underline */}
-      <section className="py-20 md:py-24 bg-white border-b border-[hsl(var(--border))]">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-14 space-y-3">
-            <h2 className="font-heading text-3xl sm:text-4xl font-normal tracking-tight text-zinc-900 pb-3 relative after:absolute after:bottom-0 after:left-0 after:h-px after:w-16 after:bg-[hsl(var(--primary))]">
-              How the clearance lifecycle functions
-            </h2>
-            <p className="text-base text-[hsl(var(--foreground))]">
-              Replacing the legacy multi-week paper run with parallel departmental processing.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {WORKFLOW_STEPS.map((item, index) => {
-              const Icon = item.icon
-              return (
-                <div
-                  key={item.step}
-                  className="group relative bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] shadow-none rounded-none p-6 flex flex-col justify-between transition-colors hover:border-[hsl(var(--primary))]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-5">
-                      <span className="bg-[hsl(var(--brand-subtle))] text-[hsl(var(--primary))] font-heading text-lg px-2.5 py-0.5">
-                        {item.step}
-                      </span>
-                      <div className="w-9 h-9 bg-white border border-[hsl(var(--border))] flex items-center justify-center text-[hsl(var(--primary))]">
-                        <Icon className="w-4.5 h-4.5" />
-                      </div>
-                    </div>
-                    <h3 className="font-heading text-xl font-normal text-zinc-900 mb-2">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-[hsl(var(--foreground))] leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
-                  {index < 3 && (
-                    <div className="hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-white border border-[hsl(var(--border))] text-[hsl(var(--primary))] items-center justify-center">
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Public QR Verification Callout with Mock Certificate */}
-      <section className="py-20 md:py-24 bg-[hsl(var(--secondary))] border-b border-[hsl(var(--border))]">
-        <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Left Column */}
-            <div className="space-y-5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-[hsl(var(--border))] text-xs font-medium text-[hsl(var(--foreground))]">
-                <QrCode className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />
-                <span>Instant Tamper-Proof Verification</span>
-              </div>
-              <h2 className="font-heading text-3xl sm:text-4xl font-normal tracking-tight text-zinc-900 pb-3 relative after:absolute after:bottom-0 after:left-0 after:h-px after:w-16 after:bg-[hsl(var(--primary))]">
-                Digital Clearance Certificate with Unguessable QR Code
-              </h2>
-              <p className="text-sm sm:text-base text-[hsl(var(--foreground))] leading-relaxed">
-                When the Chairperson (HoD) approves final clearance, a cryptographically unique UUID certificate code is issued. Prospective employers, partner institutions, and academic bodies can verify clearance status instantly without authentication or personal privacy leaks.
-              </p>
-
-              <div className="pt-2">
-                <Link
-                  to="/verify"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[hsl(var(--primary))] underline-offset-2 hover:underline"
-                >
-                  Try Certificate Verification <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Column: Flat Stylized Certificate Visual */}
-            <div className="border border-[hsl(var(--border))] bg-white p-6 space-y-4 font-sans">
-              <div className="flex items-center justify-between pb-3 border-b border-[hsl(var(--border))]">
-                <div>
-                  <span className="font-heading text-xs tracking-wider uppercase text-[hsl(var(--primary))] block">
-                    {APP_NAME} Clearance Certificate
-                  </span>
-                  <span className="font-heading text-base font-normal text-zinc-900">
-                    For students of Shri Vishwakarma Skill University
-                  </span>
-                </div>
-                <div className="w-8 h-8 bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200">
-                  <CheckCircle2 className="w-4 h-4" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 text-xs">
-                <div className="col-span-2 space-y-2">
-                  <div>
-                    <span className="text-[10px] text-[hsl(var(--muted-foreground))] uppercase tracking-wide block">Recipient</span>
-                    <span className="font-semibold text-zinc-900">Aarav Sharma (Reg: 2024CS001)</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-[hsl(var(--muted-foreground))] uppercase tracking-wide block">Programme &amp; Dept</span>
-                    <span className="text-[hsl(var(--foreground))]">University Degree Programme • Academic Department</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-[hsl(var(--muted-foreground))] uppercase tracking-wide block">Verification Code</span>
-                    <span className="font-mono text-[11px] text-zinc-900 font-semibold bg-[hsl(var(--secondary))] px-1.5 py-0.5 border border-[hsl(var(--border))]">
-                      a9d4c721-8f4b-4a7a-b9c1-4821a0f912e8
-                    </span>
-                  </div>
-                </div>
-
-                <div className="col-span-1 border border-dashed border-[hsl(var(--border-mid))] p-2 flex flex-col items-center justify-center text-center bg-[hsl(var(--secondary))]">
-                  <QrCode className="w-10 h-10 text-zinc-800 mb-1" />
-                  <span className="text-[9px] text-[hsl(var(--muted-foreground))] font-mono">Scan to Verify</span>
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-[hsl(var(--border))] flex items-center justify-between text-[11px] text-[hsl(var(--muted-foreground))] font-mono">
-                <span>Status: ISSUED &amp; CLEARED</span>
-                <span>Security Deposit: ELIGIBLE</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Final Call to Action Band */}
-      <section className="py-16 md:py-20 bg-white border-b border-[hsl(var(--border))]">
-        <div className="container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <h2 className="font-heading text-3xl sm:text-4xl font-normal tracking-tight text-zinc-900">
-            Ready to initiate university clearance?
-          </h2>
-          <p className="text-base text-[hsl(var(--foreground))] max-w-xl mx-auto leading-relaxed">
-            Students can sign in directly with their university Google account and submit in under three minutes.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm h-11 px-6 w-full sm:w-auto">
-              <Link to="/login">
-                Sign In to Apply <ArrowRight className="w-4 h-4 ml-2" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="lg" className="text-sm h-11 px-6 border-[hsl(var(--border-mid))] text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] w-full sm:w-auto">
-              <Link to="/login">Staff Sign In</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Editorial Multi-Column Footer */}
-      <footer className="bg-white py-12 border-t border-[hsl(var(--border))]">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-[hsl(var(--border))]">
-            <div className="md:col-span-2 space-y-3">
-              <span className="text-[hsl(var(--primary))] font-heading font-normal text-lg tracking-wide block">
-                {APP_NAME}
-              </span>
-              <p className="text-sm text-[hsl(var(--muted-foreground))] max-w-sm leading-relaxed">
-                {FOOTER_DISCLAIMER} Digital workflow for students of Shri Vishwakarma Skill University replacing manual paper-based clearance forms.
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              <h4 className="font-heading text-sm font-normal uppercase tracking-wider text-zinc-900">
-                Portal Access
-              </h4>
-              <ul className="space-y-1.5 text-sm">
-                <li>
-                  <Link to="/login" className="text-[hsl(var(--primary))] underline-offset-2 hover:underline">
-                    Portal Login
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/login" className="text-[hsl(var(--primary))] underline-offset-2 hover:underline">
-                    Student Sign In
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/verify" className="text-[hsl(var(--primary))] underline-offset-2 hover:underline">
-                    Verify Certificate
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-2.5">
-              <h4 className="font-heading text-sm font-normal uppercase tracking-wider text-zinc-900">
-                University Scope
-              </h4>
-              <ul className="space-y-1.5 text-sm text-[hsl(var(--muted-foreground))]">
-                <li>Skill faculties and departments, added department by department</li>
-                <li>University-wide clearance offices (library, hostel, labs, accounts and more)</li>
-                <li>Security deposit refund and no-dues clearance</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-sm text-[hsl(var(--muted-foreground))] gap-2">
-            <span>{FOOTER_DISCLAIMER}</span>
-            <Link to="/help" className="text-[hsl(var(--primary))] underline-offset-2 hover:underline">
-              Help &amp; Clearance Guide
-            </Link>
-          </div>
-        </div>
-      </footer>
+      </div>
+      <div className="nd-floating-card"><span className="nd-floating-icon"><FileCheck2 size={23} /></span><span><strong>Digital certificate</strong><small>Available after final approval</small></span><ArrowUpRight size={16} /></div>
     </div>
   )
 }
 
-export default LandingPage
+function Header() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  return <header className="nd-header">
+    <div className="nd-wrap nd-nav"><PublicBrand />
+      <nav aria-label="Main navigation" className={`nd-navlinks ${menuOpen ? 'nd-menu-open' : ''}`}>
+        <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
+        <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+        <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
+        <a href="#process" onClick={() => setMenuOpen(false)}>How it works</a>
+        <a href="#team" onClick={() => setMenuOpen(false)}>Developers</a>
+        <a href="#faq" onClick={() => setMenuOpen(false)}>FAQ</a>
+        <Link to="/verify">Verify certificate</Link>
+        <Link to="/login" className="nd-btn nd-btn-red nd-mobile-login">Sign in <ArrowRight size={16} /></Link>
+      </nav>
+      <Link to="/login" className="nd-btn nd-btn-red nd-desktop-login">Sign in <ArrowRight size={16} /></Link>
+      <button type="button" className="nd-menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
+    </div>
+  </header>
+}
+
+export default function LandingPage() {
+  useDocumentTitle('Clearance Portal')
+  return (
+    <div className="nd-public nd-landing">
+      <Header />
+      <main>
+        <section className="nd-hero" id="home">
+          <div className="nd-wrap nd-hero-grid">
+            <div className="nd-hero-copy">
+              <div className="nd-eyebrow"><GraduationCap size={17} /> A student-built digital clearance portal</div>
+              <h1>Beyond campus.<br /> <span>Beyond paperwork.</span></h1>
+              <p>From your first clearance request to your final deposit refund, manage your entire no-dues journey in one place.</p>
+              <div className="nd-hero-actions"><Link to="/login" className="nd-btn nd-btn-red">Start your clearance <ArrowRight size={19} /></Link><a href="#process" className="nd-btn nd-btn-outline">See how it works <ArrowDown size={17} /></a></div>
+              <div className="nd-hero-note"><ShieldCheck size={19} /> Built for students, designed around campus clearance</div>
+            </div>
+            <ClearancePreview />
+          </div>
+        </section>
+        <div className="nd-trust"><div className="nd-wrap nd-trust-grid">
+          <div><LayoutDashboard /><span><strong>One application</strong><small>All applicable departments</small></span></div>
+          <div><Clock3 /><span><strong>Clear status tracking</strong><small>Approvals and remarks</small></span></div>
+          <div><FileCheck2 /><span><strong>Digital certificate</strong><small>QR-based verification</small></span></div>
+          <div><Banknote /><span><strong>Refund tracking</strong><small>Payment reference included</small></span></div>
+        </div></div>
+        <section className="nd-section nd-wrap nd-about" id="about">
+          <Reveal className="nd-about-intro">
+            <div className="nd-about-copy">
+              <span className="nd-kicker">About the project</span>
+              <h2>Campus clearance,<br /><span>reimagined.</span></h2>
+              <p className="nd-about-lead">Every graduating student deserves a smooth transition to their next chapter — not a maze of paperwork.</p>
+              <p>Student No Dues is a student-built web platform designed to digitize the no-dues and security deposit refund workflow. It connects students, service offices, academic departments and Accounts in one coordinated system.</p>
+              <a href="#problem" className="nd-link">See the problem we solved <ArrowDown size={17} /></a>
+            </div>
+            <div className="nd-about-map">
+              <div className="nd-about-map-header"><span className="nd-about-map-icon"><Workflow size={23} /></span><div><h3>A connected clearance system</h3><p>One workflow across campus.</p></div></div>
+              <div className="nd-about-roles">
+                {[[GraduationCap, 'Students', 'Apply and track clearance'], [Building2, 'Department officers', 'Review applicable dues'], [Users, 'Chairpersons', 'Monitor and finalize reviews'], [Banknote, 'Registrar & Accounts', 'Reconcile deposit refunds']].map(([Icon, title, detail]) => <div className="nd-about-role" key={title}><span><Icon size={19} /></span><div><strong>{title}</strong><small>{detail}</small></div></div>)}
+              </div>
+            </div>
+          </Reveal>
+        </section>
+        <section className="nd-section nd-problem" id="problem">
+          <div className="nd-wrap">
+            <Reveal className="nd-section-heading nd-problem-heading"><span className="nd-kicker">What we solved</span><h2>From fragmented paperwork<br />to one digital journey.</h2><p>The traditional clearance process requires students to coordinate with multiple offices. We designed an alternative that brings each step together and makes the review process easier to follow.</p></Reveal>
+            <Reveal className="nd-compare">
+              <div className="nd-compare-head"><div><span className="nd-compare-label nd-compare-label-before"><ClipboardList size={17} /> Before</span><h3>Manual clearance</h3></div><span aria-hidden="true" /><div><span className="nd-compare-label nd-compare-label-after"><ShieldCheck size={17} /> With Student No Dues</span><h3>Digital clearance</h3></div></div>
+              {challenges.map(({ icon: Icon, before, after }) => <div key={before} className="nd-compare-row"><div className="nd-compare-before"><span className="nd-compare-icon"><Icon size={21} /></span><strong>{before}</strong></div><div className="nd-compare-arrow" aria-hidden="true"><ArrowRight size={21} /></div><div className="nd-compare-after"><span className="nd-compare-check"><Check size={18} /></span><p>{after}</p></div></div>)}
+            </Reveal>
+            <Reveal className="nd-impact-note"><span className="nd-impact-mark"><CheckCircle2 size={23} /></span><div><strong>The goal: less administrative friction, more clarity.</strong><p>Students can see updates in one place, while offices maintain a shared record of the clearance process.</p></div><a href="#features" className="nd-link">Explore the solution <ArrowRight size={17} /></a></Reveal>
+          </div>
+        </section>
+        <section className="nd-section nd-wrap" id="features">
+          <Reveal className="nd-section-heading"><span className="nd-kicker">A smarter way to clear dues</span><h2>Everything you need.<br /><span>Nothing you don't.</span></h2><p>Designed around the real clearance process, helping students and university offices stay on the same page.</p></Reveal>
+          <div className="nd-bento">
+            <Reveal className="nd-feature nd-feature-wide">
+              <div className="nd-feature-copy"><span className="nd-feature-icon"><LayoutDashboard size={24} /></span><h3>One request. Parallel reviews.</h3><p>Submit once and follow reviews from the library, hostel, sports, labs and other applicable offices in a single dashboard.</p></div>
+              <div className="nd-parallel-visual" aria-hidden="true"><div className="nd-parallel-origin"><FileCheck2 size={21} /> Clearance request</div><div className="nd-connector" /><div className="nd-parallel-branches">{[['Library', BookOpen], ['Labs', Monitor], ['Hostel', Building2]].map(([name, Icon]) => <div key={name}><Icon size={19} /><span>{name}</span><CheckCircle2 size={15} /></div>)}</div></div>
+            </Reveal>
+            <Reveal className="nd-feature nd-feature-red"><div className="nd-feature-copy"><span className="nd-feature-icon"><Clock3 size={24} /></span><h3>Know where you stand.</h3><p>See department approvals, pending reviews and actions that need your attention.</p></div><div className="nd-status-example" aria-label="Example statuses"><span><Check size={15} /> Cleared</span><span><Clock3 size={15} /> In review</span><span><FileCheck2 size={15} /> Action required</span></div></Reveal>
+            <Reveal className="nd-feature"><span className="nd-feature-icon"><ShieldCheck size={24} /></span><h3>Access for your role</h3><p>University account sign-in and dedicated dashboards for students, officers, chairpersons and administrators.</p></Reveal>
+            <Reveal className="nd-feature"><span className="nd-feature-icon"><Wallet size={24} /></span><h3>Know your refund status</h3><p>Follow eligible deposit refunds, deductions and recorded payment references, without losing track of your clearance.</p></Reveal>
+            <Reveal className="nd-feature"><span className="nd-feature-icon"><ListChecks size={24} /></span><h3>Review efficiently</h3><p>Authorized officers can filter applications by course and approve reviewed requests in batches, with a clear record of skipped items.</p></Reveal>
+            <Reveal className="nd-feature"><span className="nd-feature-icon"><MessageSquare size={24} /></span><h3>Follow up on pending reviews</h3><p>Chairpersons can monitor office response times, raise follow-up queries and review the chronological activity history.</p></Reveal>
+          </div>
+        </section>
+        <section className="nd-process nd-section" id="process">
+          <div className="nd-wrap"><Reveal className="nd-section-heading"><span className="nd-kicker">How it works</span><h2>Four steps to your next chapter.</h2><p>From sign-in to your final clearance and refund.</p></Reveal>
+          <div className="nd-steps">{steps.map(({ icon: Icon, title, text }, i) => <Reveal className="nd-step" key={title}><div className="nd-step-top"><span className="nd-step-icon"><Icon size={25} /></span><span>0{i + 1}</span></div><h3>{title}</h3><p>{text}</p></Reveal>)}</div></div>
+        </section>
+        <section className="nd-section nd-wrap" id="certificate">
+          <Reveal className="nd-verify">
+            <div className="nd-verify-copy"><div className="nd-kicker nd-kicker-light"><QrCode size={18} /> Certificate verification</div><h2>Proof of clearance.<br />Just a scan away.</h2><p>Issued certificates include a unique verification code and QR link, so employers and institutions can confirm the clearance record without signing in.</p><Link to="/verify" className="nd-btn nd-btn-white">Verify a certificate <ArrowUpRight size={19} /></Link></div>
+            <div className="nd-certificate-stage"><div className="nd-certificate"><div className="nd-certificate-top"><img src="/favicon.svg" alt="" width="38" height="38" /><small>ILLUSTRATIVE CERTIFICATE</small></div><div className="nd-cert-title">Clearance Certificate</div><p>Student No Dues<br />Digital clearance record</p><div className="nd-cert-line" /><div className="nd-certificate-details"><div><small>STUDENT RECORD</small><strong>Sample student</strong><small>STATUS</small><span><CheckCircle2 size={16} /> Clearance issued</span></div><div className="nd-qr"><QrCode size={60} /><small>QR illustration</small></div></div><div className="nd-cert-bottom"><ShieldCheck size={16} /> Verify an actual issued certificate on the portal.</div></div></div>
+          </Reveal>
+        </section>
+        <section className="nd-section nd-team-section" id="team">
+          <div className="nd-wrap">
+            <Reveal className="nd-team-heading"><div><span className="nd-kicker"><Code2 size={17} /> Behind the platform</span><h2>Meet the developers.</h2><p>A project created by students, for students — built around a problem we wanted to solve on our own campus.</p></div></Reveal>
+            <div className="nd-developer-grid">
+              {developers.map(({ name, initials, filename, role, bio }) => {
+                const photo = Object.entries(teamPhotos).find(([path]) => path.split('/').pop()?.split('.').shift() === filename)?.[1]
+                return <Reveal key={filename} className="nd-developer-card">
+                  <div className={`nd-developer-photo nd-developer-photo-${filename}`}>
+                    {photo ? <img src={photo} alt={name} loading="lazy" width="480" height="600" /> : <span className="nd-developer-initials" aria-hidden="true">{initials}</span>}
+                  </div>
+                  <div className="nd-developer-info">
+                    <span className="nd-developer-role"><Code2 size={15} /> {role}</span>
+                    <h3>{name}</h3>
+                    <p className="nd-developer-university">Shri Vishwakarma Skill University</p>
+                    <div className="nd-developer-line" />
+                  </div>
+                  <p className="nd-developer-bio">{bio}</p>
+                </Reveal>
+              })}
+            </div>
+            <Reveal className="nd-team-message"><span className="nd-team-message-mark"><Layers size={22} /></span><div><strong>Built with a shared purpose.</strong><p>To make a necessary campus process simpler, more accessible and more transparent.</p></div></Reveal>
+          </div>
+        </section>
+        <section className="nd-section nd-wrap nd-faq" id="faq"><Reveal className="nd-section-heading"><span className="nd-kicker">Student help</span><h2>Frequently asked questions.</h2><p>Find answers before you get started.</p><Link to="/help" className="nd-link">View the clearance guide <ArrowUpRight size={17} /></Link></Reveal><div className="nd-faq-list">{faqs.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={19} /></summary><p>{answer}</p></details>)}</div></section>
+        <section className="nd-wrap nd-cta-wrap"><Reveal className="nd-cta"><div><span className="nd-kicker nd-kicker-light">Your clearance starts here</span><h2>Ready to move forward?</h2><p>Sign in, submit your request and keep track of every step.</p></div><Link to="/login" className="nd-btn nd-btn-white">Access the portal <ArrowRight size={19} /></Link></Reveal></section>
+      </main>
+      <footer className="nd-footer"><div className="nd-wrap"><div className="nd-footer-grid"><div><PublicBrand /><p>{FOOTER_DISCLAIMER}</p><p className="nd-disclaimer">Student-built pilot. Not an official university system.</p></div><div><h3>Explore</h3><a href="#home">Home</a><a href="#about">About the project</a><a href="#problem">What we solved</a><a href="#features">Features</a><a href="#process">How it works</a><a href="#team">Developers</a><a href="#faq">FAQ</a></div><div><h3>Portal</h3><Link to="/login">Sign in</Link><Link to="/verify">Verify certificate</Link><Link to="/help">Help &amp; clearance guide</Link></div></div><div className="nd-footer-bottom"><span>Student No Dues · Built by Gaurav &amp; Hitesh Khutela</span><span>Digital clearance &amp; refunds</span></div></div></footer>
+    </div>
+  )
+}
