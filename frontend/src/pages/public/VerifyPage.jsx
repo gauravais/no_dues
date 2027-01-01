@@ -108,7 +108,7 @@ export function VerifyPage() {
                       <div>
                         <h3 className="text-sm font-bold text-emerald-950">Valid Clearance Certificate</h3>
                         <p className="text-[11px] text-emerald-800">
-                          {APP_NAME} record for a student of Shri Vishwakarma Skill University
+                          {APP_NAME} student clearance record
                         </p>
                       </div>
                     </div>

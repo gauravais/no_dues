@@ -1003,7 +1003,7 @@ export function StudentDashboard() {
 
                 <CardFooter className="p-6 pt-0 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <span className="text-xs text-zinc-400">
-                    {APP_NAME} • For students of Shri Vishwakarma Skill University
+                    {APP_NAME} • Student clearance portal
                   </span>
                   <div className="flex items-center gap-2">
                     <Button

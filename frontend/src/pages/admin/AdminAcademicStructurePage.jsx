@@ -261,7 +261,7 @@ export function AdminAcademicStructurePage() {
               Academic Structure
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-              Configure faculties, academic departments, and degree programmes for students of Shri Vishwakarma Skill University.
+              Configure faculties, academic departments, and degree programmes for the clearance system.
             </p>
           </div>
 

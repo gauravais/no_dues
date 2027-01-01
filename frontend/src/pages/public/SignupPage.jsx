@@ -4,7 +4,8 @@ import { useAuth } from '@/auth/AuthContext'
 import { authApi } from '@/api/auth'
 import { useAuthConfig } from '@/hooks/useAuthConfig'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { APP_NAME, TAGLINE } from '@/config/brand'
+import { APP_NAME } from '@/config/brand'
+import { AuthLayout } from './PublicBrand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -19,7 +20,6 @@ import {
   ArrowRight,
   ArrowLeft,
   Info,
-  CreditCard,
 } from 'lucide-react'
 
 export function SignupPage() {
@@ -244,7 +244,7 @@ export function SignupPage() {
 
   if (!configLoading && authConfig && authConfig.otp_signup_enabled === false) {
     return (
-      <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6 font-sans">
+      <AuthLayout mode="signup">
         <Card className="w-full max-w-md p-6 text-center space-y-4 bg-white border-border shadow-card">
           <Info className="w-8 h-8 text-blue-600 mx-auto" />
           <h2 className="font-heading font-normal text-lg text-zinc-900">Redirecting to Sign In</h2>
@@ -255,73 +255,18 @@ export function SignupPage() {
             <Link to="/login">Go to Sign In</Link>
           </Button>
         </Card>
-      </div>
+      </AuthLayout>
     )
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50/50 flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left Column: Brand & Workflow Briefing Panel (Desktop) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between space-y-8 pr-4">
-          <div className="space-y-4">
-            <Link to="/" className="inline-block group">
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-black uppercase transition-opacity group-hover:opacity-80">
-                {APP_NAME}
-              </span>
-            </Link>
-            <h2 className="font-heading text-2xl font-normal tracking-tight text-zinc-900 leading-snug">
-              Student account registration.
-            </h2>
-            <p className="text-xs text-zinc-600 leading-relaxed">
-              {TAGLINE} Verify your registration against the student roster to begin your clearance application.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-white border border-border shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-900 shrink-0">
-                <UserCheck className="w-4 h-4" />
-              </div>
-              <div className="text-xs">
-                <span className="font-semibold text-zinc-900 block">Roster Verification</span>
-                <span className="text-zinc-500 leading-snug">Secure authentication against university academic records.</span>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-white border border-border shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-900 shrink-0">
-                <CreditCard className="w-4 h-4" />
-              </div>
-              <div className="text-xs">
-                <span className="font-semibold text-zinc-900 block">Security Deposit Refund</span>
-                <span className="text-zinc-500 leading-snug">Direct deposit credit once all offices clear dues.</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-2 text-[11px] text-zinc-400">
-            {APP_NAME} • For students of Shri Vishwakarma Skill University
-          </div>
-        </div>
-
-        {/* Right Column: Signup Form Card */}
-        <div className="lg:col-span-7 w-full max-w-md mx-auto space-y-4">
-          <div className="text-center lg:hidden mb-4">
-            <Link to="/" className="inline-block">
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-black uppercase">
-                {APP_NAME}
-              </span>
-            </Link>
-            <p className="text-xs text-zinc-500 mt-1">{TAGLINE}</p>
-          </div>
-
+    <AuthLayout mode="signup">
           {/* Step Indicator */}
           <div className="flex items-center justify-center gap-3">
             <div
-              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border transition-colors ${
+              className={`nd-signup-step flex items-center gap-1.5 text-xs font-semibold px-3 py-1 border transition-colors ${
                 step === 1
-                  ? 'bg-black text-white border-black'
+                  ? 'nd-signup-step-active'
                   : 'bg-white text-zinc-700 border-zinc-200'
               }`}
             >
@@ -329,9 +274,9 @@ export function SignupPage() {
             </div>
             <div className="w-4 h-px bg-zinc-300" />
             <div
-              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border transition-colors ${
+              className={`nd-signup-step flex items-center gap-1.5 text-xs font-semibold px-3 py-1 border transition-colors ${
                 step === 2
-                  ? 'bg-black text-white border-black'
+                  ? 'nd-signup-step-active'
                   : 'bg-white text-zinc-400 border-zinc-200'
               }`}
             >
@@ -343,7 +288,7 @@ export function SignupPage() {
             {step === 1 ? (
               <form onSubmit={handleRequestOtp} noValidate>
                 <CardHeader className="p-6 pb-4">
-                  <CardTitle className="text-lg font-bold">Student Registration</CardTitle>
+                  <CardTitle className="text-lg font-bold">Create your student account.</CardTitle>
                   <CardDescription className="text-xs">
                     Enter your official university registration number and email matching institutional records.
                   </CardDescription>
@@ -401,7 +346,7 @@ export function SignupPage() {
 
                   <Button
                     type="submit"
-                    className="w-full bg-primary text-primary-foreground hover:bg-zinc-800 font-semibold text-sm h-10 mt-2 shadow-xs"
+                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm h-10 mt-2 shadow-xs"
                     disabled={loading || rateLimitCooldown > 0}
                   >
                     {rateLimitCooldown > 0
@@ -416,7 +361,7 @@ export function SignupPage() {
                 <CardFooter className="p-6 pt-0 border-t border-zinc-100 flex flex-col items-center justify-center gap-2">
                   <p className="text-xs text-zinc-500 text-center mt-3">
                     Already have an account?{' '}
-                    <Link to="/login" className="font-semibold text-black hover:underline underline-offset-2">
+                    <Link to="/login" className="font-semibold text-[hsl(var(--primary))] hover:underline underline-offset-2">
                       Sign in
                     </Link>
                   </p>
@@ -425,7 +370,7 @@ export function SignupPage() {
             ) : (
               <form onSubmit={handleVerifyOtp} noValidate>
                 <CardHeader className="p-6 pb-4">
-                  <CardTitle className="text-lg font-bold">Verify OTP & Password</CardTitle>
+                  <CardTitle className="text-lg font-bold">Verify your email.</CardTitle>
                   <CardDescription className="text-xs">
                     Enter the 6-digit verification code dispatched for {email}.
                   </CardDescription>
@@ -555,7 +500,7 @@ export function SignupPage() {
                     </Button>
                     <Button
                       type="submit"
-                      className="w-2/3 bg-primary text-primary-foreground hover:bg-zinc-800 text-xs h-10 font-semibold"
+                      className="w-2/3 bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-10 font-semibold"
                       disabled={loading || rateLimitCooldown > 0}
                     >
                       {rateLimitCooldown > 0
@@ -569,9 +514,7 @@ export function SignupPage() {
               </form>
             )}
           </Card>
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   )
 }
 

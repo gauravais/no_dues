@@ -68,7 +68,7 @@ export function HelpPage() {
           </h1>
           <div className="mt-2 h-px w-16 bg-[hsl(var(--primary))]" />
           <p className="text-sm text-zinc-600 leading-relaxed max-w-2xl">
-            Everything you need to know about the digital clearance procedure for students of Shri Vishwakarma Skill University.
+            Everything you need to know about the digital clearance procedure for students.
           </p>
         </div>
 
@@ -102,7 +102,7 @@ export function HelpPage() {
           </CardHeader>
           <CardContent className="p-6 space-y-3 text-xs sm:text-sm text-zinc-700 leading-relaxed">
             <p>
-              <strong>{APP_NAME}</strong> eliminates physical clearance forms and multi-office walking queues by digitizing the student exit and graduation clearance workflow for students of Shri Vishwakarma Skill University.
+              <strong>{APP_NAME}</strong> eliminates physical clearance forms and multi-office walking queues by digitizing the student exit and graduation clearance workflow for students.
             </p>
             <p>
               Through this portal, all clearance requirements are routed in parallel to departmental officers across academic faculties, specialized laboratories, workshops, the central library, hostel management, sports facilities, and the accounts department.

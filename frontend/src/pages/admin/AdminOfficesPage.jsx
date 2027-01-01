@@ -423,7 +423,7 @@ export function AdminOfficesPage() {
               University Offices & Categories
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-              Manage clearance offices, staffing assignments, and categories for students of Shri Vishwakarma Skill University.
+              Manage clearance offices, staffing assignments, and categories for the clearance system.
             </p>
           </div>
 
