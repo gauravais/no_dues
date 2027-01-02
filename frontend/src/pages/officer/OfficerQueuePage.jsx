@@ -753,7 +753,7 @@ export function OfficerQueuePage() {
     <AppShell>
       <div className="max-w-7xl mx-auto space-y-6 pb-20">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
+        <div className="nd-work-pagehead flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <div className="w-8 h-8 rounded-lg bg-zinc-100 border border-border flex items-center justify-center text-zinc-900">
@@ -927,7 +927,7 @@ export function OfficerQueuePage() {
         )}
 
         {/* Toolbar: Search + Course Filter + Rows Per Page */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="nd-work-toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             <div className="relative w-full sm:w-72">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
