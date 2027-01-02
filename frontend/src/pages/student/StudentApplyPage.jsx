@@ -441,7 +441,7 @@ export function StudentApplyPage() {
     <AppShell>
       <div className="max-w-4xl mx-auto space-y-8 pb-16">
         {/* Breadcrumb / Top bar */}
-        <div className="flex items-center justify-between border-b border-border pb-4">
+        <div className="nd-work-pagehead flex items-center justify-between border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2">
               <Link
@@ -481,7 +481,8 @@ export function StudentApplyPage() {
                         if (validateStep(currentStep)) setCurrentStep(step.id)
                       }
                     }}
-                    className={`w-full text-left p-3 rounded-xl border transition-all ${
+                    data-step-state={isCurrent ? 'current' : isPassed ? 'complete' : 'pending'}
+                    className={`nd-wizard-step w-full text-left p-3 rounded-xl border transition-all ${
                       isCurrent
                         ? 'border-black bg-zinc-50 ring-1 ring-black/5 shadow-2xs'
                         : isPassed
@@ -491,7 +492,7 @@ export function StudentApplyPage() {
                   >
                     <div className="flex items-center gap-2 mb-1">
                       <div
-                        className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold ${
+                        className={`nd-wizard-step-icon w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold ${
                           isPassed
                             ? 'bg-black text-white'
                             : isCurrent

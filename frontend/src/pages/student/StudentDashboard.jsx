@@ -441,7 +441,7 @@ export function StudentDashboard() {
     <AppShell>
       <div className="space-y-8 max-w-7xl mx-auto">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
+        <div className="nd-work-pagehead flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-zinc-950">
@@ -519,9 +519,10 @@ export function StudentDashboard() {
         ) : (
           <>
             {/* Stat Strip / Summary Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="nd-student-stats grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Stat 1: Lifecycle Status */}
-              <div className="rounded-xl border border-border bg-white p-4 shadow-2xs space-y-1">
+              <div className="nd-stat-card space-y-2">
+                <span className="nd-stat-icon"><FileCheck2 size={19} strokeWidth={1.9} /></span>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block">
                   Clearance Status
                 </span>
@@ -542,19 +543,22 @@ export function StudentDashboard() {
               </div>
 
               {/* Stat 2: Department Clearances Ratio */}
-              <div className="rounded-xl border border-border bg-white p-4 shadow-2xs space-y-1">
+              <div className="nd-stat-card space-y-2">
+                <span className="nd-stat-icon"><Building2 size={19} strokeWidth={1.9} /></span>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block">
                   Department Progress
                 </span>
-                <div className="text-lg font-bold font-mono text-zinc-900 pt-0.5">
-                  {approvedCount} / {totalDepts || 0} Approved
+                <div className="text-2xl font-bold font-mono text-zinc-900 pt-0.5">
+                  {approvedCount}<span className="text-sm font-medium text-zinc-500"> / {totalDepts || 0} approved</span>
                 </div>
-                <Progress value={progressPercent} className="h-1.5 bg-zinc-100 mt-1" />
+                <Progress value={progressPercent} className="h-1.5 bg-zinc-100 mt-1" aria-label="Department clearance progress" />
+                <p className="text-[11px] text-zinc-500">{Math.round(progressPercent || 0)}% complete</p>
               </div>
 
               {/* Stat 3: Refund Bank Status */}
-              <div id="student-bank-card" className="rounded-xl border border-border bg-white p-4 shadow-2xs space-y-1 flex flex-col justify-between">
+              <div id="student-bank-card" className="nd-stat-card space-y-2 flex flex-col justify-between">
                 <div>
+                  <span className="nd-stat-icon"><Landmark size={19} strokeWidth={1.9} /></span>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block">
                     Security Deposit Refund
                   </span>
@@ -590,7 +594,8 @@ export function StudentDashboard() {
               </div>
 
               {/* Stat 4: Fast Action Card */}
-              <div className="rounded-xl border border-border bg-white p-4 shadow-2xs space-y-1 flex flex-col justify-between">
+              <div className="nd-stat-card space-y-2 flex flex-col justify-between">
+                <span className="nd-stat-icon"><ArrowRight size={19} strokeWidth={1.9} /></span>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block">
                   Next Step
                 </span>
@@ -967,14 +972,14 @@ export function StudentDashboard() {
 
             {/* Application Card (When Not Submitted) OR Step Timeline (When Submitted) */}
             {!currentRequest ? (
-              <Card className="border-border bg-white shadow-card">
+              <Card className="nd-student-start border-border bg-white shadow-card">
                 <CardHeader className="p-6 pb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-black text-white flex items-center justify-center">
+                    <div className="nd-start-icon w-10 h-10 rounded-lg bg-black text-white flex items-center justify-center">
                       <FileCheck2 className="w-5 h-5" />
                     </div>
                     <div>
-                      <CardTitle className="text-base font-bold">
+                      <CardTitle className="text-lg font-bold">
                         Apply for Digital No-Dues Clearance
                       </CardTitle>
                       <CardDescription className="text-xs">
