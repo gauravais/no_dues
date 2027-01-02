@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import { toast } from 'sonner'
 import { ShieldCheck, Search, CheckCircle2, XCircle, ArrowLeft } from 'lucide-react'
+import '@fontsource-variable/geist'
+import '@/components/workspace-design.css'
 
 export function VerifyPage() {
   useDocumentTitle('Verify Clearance Certificate')
@@ -43,7 +45,7 @@ export function VerifyPage() {
   }, [urlCode, handleVerify])
 
   return (
-    <div className="min-h-screen bg-zinc-50/50 flex flex-col justify-between py-12 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="nd-workspace nd-utility-page min-h-screen flex flex-col justify-between py-12 px-4 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-xl mx-auto w-full space-y-6">
         {/* Back Link & Brand */}
         <div className="flex items-center justify-between">
@@ -51,20 +53,21 @@ export function VerifyPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Home
           </Link>
-          <span className="font-heading font-normal text-lg tracking-wide text-[hsl(var(--primary))]">
-            {APP_NAME}
-          </span>
+          <Link to="/" className="nd-work-brand">
+            <img src="/favicon.svg" alt="" width="40" height="40" />
+            <span><strong>{APP_NAME}</strong><small>Clearance & refunds</small></span>
+          </Link>
         </div>
 
         {/* Verification Card */}
-        <Card className="border-border bg-white shadow-card">
+        <Card className="nd-verify-card border-border bg-white shadow-card">
           <CardHeader className="p-6 pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-900 shrink-0">
+              <div className="nd-verify-icon w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <CardTitle className="font-heading text-lg font-bold">
+                <CardTitle className="font-heading text-xl font-bold">
                   Public Certificate Verification
                 </CardTitle>
                 <CardDescription className="text-xs">

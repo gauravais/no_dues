@@ -575,7 +575,7 @@ export function AdminUsersPage() {
     <AppShell>
       <div className="space-y-6">
         {/* Header Strip */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
+        <div className="nd-work-pagehead flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-zinc-900" />

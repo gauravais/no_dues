@@ -328,7 +328,7 @@ export function OfficerRosterPage() {
     <AppShell>
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
+        <div className="nd-work-pagehead flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
             <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-zinc-950 flex items-center gap-2.5">
               <Users className="w-6 h-6 text-zinc-900" />

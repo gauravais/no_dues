@@ -515,7 +515,7 @@ export function OfficerLabCatalogPage() {
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-16">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
+        <div className="nd-work-pagehead flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
             <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-zinc-950">
               Laboratory & Workshop Catalog

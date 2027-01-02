@@ -309,7 +309,7 @@ export function OfficerRequestDetailPage() {
         </div>
 
         {/* Student Dossier Header Card */}
-        <div className="p-6 rounded-xl border border-border bg-white shadow-card space-y-4">
+        <div className="nd-work-dossier p-6 rounded-xl border border-border bg-white shadow-card space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">

@@ -282,7 +282,7 @@ export default function HodMonitorPage() {
     <AppShell>
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="nd-work-pagehead flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="font-heading text-2xl sm:text-3xl font-normal tracking-tight text-foreground">
               Pending Clearance &amp; SLA Monitor
@@ -334,7 +334,7 @@ export default function HodMonitorPage() {
           {/* MONITOR TAB */}
           <TabsContent value="monitor" className="space-y-6 mt-0">
             {/* 4 Top Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="nd-metric-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Card className="border-zinc-200 shadow-xs">
                 <CardHeader className="pb-2">
                   <CardDescription className="text-xs font-medium uppercase tracking-wider text-zinc-500">

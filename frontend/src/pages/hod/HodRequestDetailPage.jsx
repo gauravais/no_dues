@@ -266,7 +266,7 @@ export function HodRequestDetailPage() {
         </div>
 
         {/* Student Dossier Header Card */}
-        <div className="rounded-xl border border-border bg-white p-6 shadow-card space-y-4">
+        <div className="nd-work-dossier rounded-xl border border-border bg-white p-6 shadow-card space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
