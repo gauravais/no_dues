@@ -92,34 +92,18 @@ export function StepTimeline({ status, approvals = [], hodRemarks = null }) {
 
   return (
     <div className="w-full py-4">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="nd-clearance-steps grid grid-cols-2 md:grid-cols-4">
         {steps.map((step, idx) => {
           const Icon = step.icon
 
-          let circleStyle = 'bg-zinc-100 text-zinc-400 border-zinc-200'
-          let borderTop = 'border-t-2 border-zinc-200'
-
-          if (step.state === 'complete') {
-            circleStyle = 'bg-black text-white border-black'
-            borderTop = 'border-t-2 border-black'
-          } else if (step.state === 'active') {
-            circleStyle = 'bg-zinc-900 text-white border-zinc-900 ring-4 ring-zinc-100'
-            borderTop = 'border-t-2 border-black'
-          } else if (step.state === 'warning') {
-            circleStyle = 'bg-amber-600 text-white border-amber-600 ring-4 ring-amber-100'
-            borderTop = 'border-t-2 border-amber-500'
-          }
-
           return (
-            <div key={step.id} className={`pt-3 ${borderTop} transition-colors`}>
-              <div className="flex items-center gap-2 mb-1.5">
-                <span
-                  className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold border ${circleStyle}`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
+            <div key={step.id} className="nd-clearance-step" data-step-state={step.state}>
+              <div className="flex items-center gap-2 mb-2.5">
+                <span className="nd-step-icon">
+                  <Icon className="w-4 h-4" />
                 </span>
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Step 0{idx + 1}
+                <span className="text-xs font-semibold text-muted-foreground">
+                  Step {idx + 1}
                 </span>
               </div>
               <p className="text-sm font-semibold text-foreground tracking-tight">

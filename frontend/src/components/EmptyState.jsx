@@ -10,9 +10,9 @@ export function EmptyState({
   className = '',
 }) {
   return (
-    <Card className={`border-dashed border-zinc-200 bg-zinc-50/50 ${className}`}>
+    <Card className={`nd-work-empty border-dashed border-zinc-200 bg-zinc-50/50 ${className}`}>
       <CardContent className="flex flex-col items-center justify-center p-8 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 mb-4">
+        <div className="nd-empty-icon flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 mb-4">
           <Icon className="h-6 w-6" />
         </div>
         <h3 className="text-base font-semibold text-zinc-900 tracking-tight mb-1">{title}</h3>

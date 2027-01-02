@@ -111,7 +111,7 @@ export function DataTable({
     : Math.max(1, table.getPageCount())
 
   return (
-    <div className="space-y-4">
+    <div className="nd-work-data-table space-y-4">
       {/* Header Toolbar: Status Filter Tabs & Toolbar Actions */}
       {(statusTabs || toolbarRight) && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
@@ -147,7 +147,7 @@ export function DataTable({
       )}
 
       {/* Desktop Table View (md and above) */}
-      <div className="hidden md:block rounded-xl border border-border bg-white shadow-card overflow-hidden">
+      <div className="nd-work-table-panel hidden md:block rounded-xl border border-border bg-white shadow-card overflow-hidden">
         <Table>
           <TableHeader className="bg-zinc-50/70 border-b border-border">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -158,6 +158,7 @@ export function DataTable({
                   return (
                     <TableHead
                       key={header.id}
+                      data-column={header.column.id}
                       className="text-xs font-semibold text-zinc-600 uppercase tracking-wider py-3.5 px-4 h-auto"
                     >
                       {header.isPlaceholder ? null : canSort ? (
@@ -204,7 +205,7 @@ export function DataTable({
                   className="hover:bg-zinc-50/80 transition-colors border-border"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-3.5 px-4 text-xs sm:text-sm text-zinc-800">
+                    <TableCell key={cell.id} data-column={cell.column.id} className="py-3.5 px-4 text-xs sm:text-sm text-zinc-800">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}

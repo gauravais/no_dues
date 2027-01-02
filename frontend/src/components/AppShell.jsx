@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -31,7 +32,31 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Menu, LogOut, KeyRound, HelpCircle, ChevronDown } from 'lucide-react'
+import {
+  Menu, LogOut, KeyRound, HelpCircle, ChevronDown, ChevronRight, LayoutDashboard,
+  ClipboardList, UsersRound, FlaskConical, GraduationCap, Clock3, WalletCards,
+  Building2, Layers3, ContactRound, ShieldCheck, ArrowUpRight,
+} from 'lucide-react'
+import '@fontsource-variable/geist'
+import './workspace-design.css'
+
+const NAV_ICONS = {
+  '/student': LayoutDashboard,
+  '/officer': ClipboardList,
+  '/officer/roster': UsersRound,
+  '/officer/lab-catalog': FlaskConical,
+  '/hod': GraduationCap,
+  '/hod/monitor': Clock3,
+  '/registrar': WalletCards,
+  '/admin/offices': Building2,
+  '/admin/structure': Layers3,
+  '/admin/users': ContactRound,
+  '/admin/roster': UsersRound,
+  '/admin/lab-courses': FlaskConical,
+  '/verify': ShieldCheck,
+  '/change-password': KeyRound,
+  '/help': HelpCircle,
+}
 
 const ROLE_LABELS = {
   student: 'Student',
@@ -123,330 +148,184 @@ export function AppShell({ children }) {
     logout()
   }
 
-  return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 w-full bg-white border-b border-[hsl(var(--border))]">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          {/* Brand Wordmark */}
-          <div className="flex items-center gap-6 min-w-0">
-            <Link to="/" className="flex items-center gap-2 shrink-0">
-              <span className="text-[hsl(var(--primary))] font-heading font-normal text-lg tracking-wide">
-                {APP_NAME}
-              </span>
+  const activeLink = [...navLinks].sort((a, b) => b.path.length - a.path.length).find(
+    (link) => location.pathname === link.path || location.pathname.startsWith(link.path + '/')
+  )
+  const sectionTitle = location.pathname === '/help' ? 'Help & Guide'
+    : location.pathname === '/change-password' ? 'Change Password'
+    : activeLink?.label || 'Workspace'
+  const roleLabel = ROLE_LABELS[user?.role] || user?.role || 'Guest'
+  const displayName = user?.full_name || user?.email || ''
+  const initials = displayName.trim().split(/\s+/).slice(0, 2).map((name) => name[0]?.toUpperCase()).join('') || 'U'
+
+  const brand = (
+    <Link to="/" className="nd-work-brand" aria-label={APP_NAME + ' home'}>
+      <img src="/favicon.svg" alt="" width="41" height="41" />
+      <span><strong>{APP_NAME}</strong><small>Clearance & refunds</small></span>
+    </Link>
+  )
+
+  function renderNav(close) {
+    return (
+      <nav aria-label="Workspace navigation" className="nd-work-nav">
+        {navLinks.map((link) => {
+          const Icon = NAV_ICONS[link.path] || LayoutDashboard
+          const active = activeLink?.path === link.path
+          return (
+            <Link key={link.path} to={link.path} onClick={close}
+              aria-current={active ? 'page' : undefined}
+              className={'nd-work-navlink' + (active ? ' is-active' : '')}>
+              <Icon size={18} strokeWidth={1.8} />
+              <span>{link.label}</span>
+              {link.path === '/verify' ? <ArrowUpRight className="nd-work-nav-end" size={13} /> : active ? <ChevronRight className="nd-work-nav-end" size={14} /> : null}
             </Link>
+          )
+        })}
+      </nav>
+    )
+  }
 
-            {/* Desktop Navigation Links */}
-            <nav className="hidden md:flex items-center gap-2 flex-wrap">
-              {navLinks.map((link) => {
-                const isActive = location.pathname === link.path
-                return (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    className={`px-2 py-1 transition-colors text-sm whitespace-nowrap ${
-                      isActive
-                        ? 'text-[hsl(var(--primary))] underline underline-offset-4 decoration-[hsl(var(--primary))]'
-                        : 'text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                )
-              })}
-            </nav>
+  function renderSupport(close) {
+    return (
+      <div className="nd-work-support">
+        <Link to="/help" onClick={close} className={'nd-work-navlink' + (location.pathname === '/help' ? ' is-active' : '')}>
+          <HelpCircle size={18} strokeWidth={1.8} /><span>Help & Guide</span>
+        </Link>
+        {user && location.pathname !== '/change-password' && (
+          <Link to="/change-password" onClick={close} className="nd-work-navlink">
+            <KeyRound size={18} strokeWidth={1.8} /><span>Change Password</span>
+          </Link>
+        )}
+        {user && (
+          <button type="button" onClick={() => { close?.(); handleLogoutClick() }} className="nd-work-navlink nd-work-signout">
+            <LogOut size={18} strokeWidth={1.8} /><span>Sign Out</span>
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className={'nd-workspace' + (user ? ' nd-workspace-auth' : ' nd-workspace-public')}>
+      {user && (
+        <aside className="nd-work-sidebar">
+          <div className="nd-work-sidebar-top">{brand}</div>
+          <div className="nd-work-role">
+            <ShieldCheck size={16} strokeWidth={1.8} /><span>{roleLabel} workspace</span>
           </div>
-
-          {/* Right Section: User & Sign Out */}
-          <div className="hidden md:flex items-center gap-3 shrink-0">
+          {renderNav()}
+          <div className="nd-work-sidebar-bottom">
+            {renderSupport()}
+            <div className="nd-work-sidebar-profile">
+              <span className="nd-work-avatar">{initials}</span>
+              <span className="nd-work-profile-copy"><strong>{displayName}</strong><small>{roleLabel}</small></span>
+            </div>
+          </div>
+        </aside>
+      )}
+      <div className="nd-work-body">
+        <header className="nd-work-topbar">
+          <div className="nd-work-topbar-left">
             {user ? (
-              <div className="flex items-center gap-3">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-[hsl(var(--muted))] transition-colors text-left focus:outline-hidden text-[hsl(var(--foreground))]"
-                    >
-                      <div className="text-right">
-                        <div className="text-xs font-semibold text-zinc-900 leading-none">
-                          {user.full_name || user.email}
-                        </div>
-                        <div className="flex items-center justify-end gap-1.5 mt-1">
-                          <Badge
-                            variant="outline"
-                            className="text-[10px] font-medium px-1.5 py-0 bg-zinc-50 border-zinc-200 text-zinc-600 uppercase tracking-wider"
-                          >
-                            {ROLE_LABELS[user.role] || user.role}
-                          </Badge>
-                          {userDepts.length > 1 ? (
-                            <span className="text-[11px] text-muted-foreground truncate max-w-[130px]">
-                              • {userDepts.length} offices
-                            </span>
-                          ) : userDepts.length === 1 ? (
-                            <span className="text-[11px] text-muted-foreground truncate max-w-[130px]">
-                              • {userDepts[0].name}
-                            </span>
-                          ) : null}
-                        </div>
+              <>
+                <div className="nd-work-mobile-brand">{brand}</div>
+                <div className="nd-work-crumb"><span>Workspace</span><ChevronRight size={15} /><strong>{sectionTitle}</strong></div>
+              </>
+            ) : brand}
+          </div>
+          <div className="nd-work-topbar-right">
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" className="nd-work-account" aria-label="Account menu">
+                    <span className="nd-work-avatar">{initials}</span>
+                    <span className="nd-work-account-copy">
+                      <strong>{displayName}</strong>
+                      <small>{userDepts.length > 1 ? `${userDepts.length} assigned offices` : userDepts.length === 1 ? userDepts[0].name : roleLabel}</small>
+                    </span>
+                    <ChevronDown size={16} className="nd-work-account-arrow" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="nd-work-overlay w-64">
+                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                    Signed in as <span className="font-semibold text-zinc-900 block truncate">{user.email}</span>
+                  </DropdownMenuLabel>
+                  {userDepts.length > 0 && (
+                    <div className="px-2 py-2 border-y border-zinc-100">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 block mb-1">Assigned Offices ({userDepts.length})</span>
+                      <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
+                        {userDepts.map((d) => (
+                          <Badge key={d.id} variant="outline" className="text-[10px] bg-white">{d.name}</Badge>
+                        ))}
                       </div>
-                      <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-64 bg-white shadow-lg border border-zinc-200">
-                    <DropdownMenuLabel className="text-xs font-normal text-muted-foreground py-1.5">
-                      Signed in as <span className="font-semibold text-zinc-900 block truncate">{user.email}</span>
-                    </DropdownMenuLabel>
-                    {userDepts.length > 0 && (
-                      <div className="px-2 py-1.5 border-t border-b border-zinc-100 bg-zinc-50/50">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 block mb-1">
-                          Assigned Offices ({userDepts.length})
-                        </span>
-                        <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
-                          {userDepts.map((d) => (
-                            <Badge
-                              key={d.id}
-                              variant="outline"
-                              className="text-[10px] py-0 px-1.5 bg-white border-zinc-200 text-zinc-700"
-                            >
-                              {d.name}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link to="/change-password" className="cursor-pointer flex items-center gap-2 text-xs py-1.5">
-                        <KeyRound className="w-3.5 h-3.5 text-zinc-500" />
-                        Change Password
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/help" className="cursor-pointer flex items-center gap-2 text-xs py-1.5">
-                        <HelpCircle className="w-3.5 h-3.5 text-zinc-500" />
-                        Help & Guide
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={handleLogoutClick}
-                      className="cursor-pointer text-xs text-red-600 focus:text-red-700 focus:bg-red-50 flex items-center gap-2 py-1.5"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      Sign Out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleLogoutClick}
-                  className="h-8 gap-1.5 text-xs text-zinc-700 hover:text-red-600 hover:bg-red-50 hover:border-red-200"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  Sign Out
-                </Button>
-              </div>
+                    </div>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild><Link to="/change-password" className="cursor-pointer"><KeyRound size={15} /> Change Password</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/help" className="cursor-pointer"><HelpCircle size={15} /> Help & Guide</Link></DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogoutClick} className="cursor-pointer text-red-600 focus:text-red-700"><LogOut size={15} /> Sign Out</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate('/help')}
-                  className="text-xs text-zinc-600 hover:text-zinc-900"
-                >
-                  Help
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate('/login')}
-                  className="text-xs"
-                >
-                  Sign In
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => navigate('/signup')}
-                  className="text-xs bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--primary))]/90"
-                >
-                  Student Sign Up
-                </Button>
+              <div className="nd-work-guest-actions">
+                <Button variant="ghost" onClick={() => navigate('/verify')}>Verify certificate</Button>
+                <Button variant="outline" onClick={() => navigate('/login')}>Sign In</Button>
+                <Button onClick={() => navigate('/signup')}>Student Sign Up</Button>
               </div>
             )}
-          </div>
-
-          {/* Mobile Hamburger Menu */}
-          <div className="flex md:hidden items-center gap-2">
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-9 w-9 text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]"
-                >
-                  <Menu className="h-5 w-5" />
-                  <span className="sr-only">Toggle navigation menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-72 bg-white p-6">
-                <SheetHeader className="text-left border-b border-[hsl(var(--border))] pb-4 mb-4">
-                  <SheetTitle className="font-heading font-normal text-lg tracking-wide text-[hsl(var(--primary))]">
-                    {APP_NAME}
-                  </SheetTitle>
+            <div className="nd-work-mobile-menu">
+              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="icon" aria-label="Open navigation menu"><Menu size={20} /></Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="nd-work-overlay nd-work-sheet w-[min(320px,90vw)] bg-white">
+                  <SheetHeader className="nd-work-sheet-header">
+                    <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+                    <SheetDescription className="sr-only">Navigate to your workspace pages and account options.</SheetDescription>
+                    <div onClick={() => setMobileOpen(false)}>{brand}</div>
+                  </SheetHeader>
                   {user && (
-                    <div className="mt-2 space-y-1">
-                      <p className="text-xs font-semibold text-zinc-900 truncate">
-                        {user.full_name || user.email}
-                      </p>
-                      <Badge
-                        variant="outline"
-                        className="text-[10px] font-medium bg-zinc-50 text-zinc-600"
-                      >
-                        {ROLE_LABELS[user.role] || user.role}
-                      </Badge>
-                      {userDepts.length > 0 && (
-                        <div className="flex flex-wrap gap-1 pt-1">
-                          {userDepts.map((d) => (
-                            <Badge
-                              key={d.id}
-                              variant="outline"
-                              className="text-[9px] py-0 px-1 bg-zinc-50 text-zinc-700 border-zinc-200"
-                            >
-                              {d.name}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
+                    <div className="nd-work-sidebar-profile">
+                      <span className="nd-work-avatar">{initials}</span>
+                      <span className="nd-work-profile-copy"><strong>{displayName}</strong><small>{roleLabel}</small></span>
                     </div>
                   )}
-                </SheetHeader>
-
-                <div className="flex flex-col gap-2">
-                  {navLinks.map((link) => {
-                    const isActive = location.pathname === link.path
-                    return (
-                      <Link
-                        key={link.path}
-                        to={link.path}
-                        onClick={() => setMobileOpen(false)}
-                        className={`px-3 py-2 text-sm transition-colors ${
-                          isActive
-                            ? 'text-[hsl(var(--primary))] underline underline-offset-4 decoration-[hsl(var(--primary))] bg-[hsl(var(--brand-subtle))]'
-                            : 'text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] hover:bg-[hsl(var(--muted))]'
-                        }`}
-                      >
-                        {link.label}
-                      </Link>
-                    )
-                  })}
-                  {user && (
-                    <Link
-                      to="/change-password"
-                      onClick={() => setMobileOpen(false)}
-                      className="px-3 py-2 text-sm font-medium rounded-md transition-colors text-zinc-600 hover:bg-zinc-50 flex items-center gap-2"
-                    >
-                      <KeyRound className="w-4 h-4 text-zinc-400" />
-                      Change Password
-                    </Link>
-                  )}
-                  <Link
-                    to="/help"
-                    onClick={() => setMobileOpen(false)}
-                    className="px-3 py-2 text-sm font-medium rounded-md transition-colors text-zinc-600 hover:bg-zinc-50 flex items-center gap-2"
-                  >
-                    <HelpCircle className="w-4 h-4 text-zinc-400" />
-                    Help & Guide
-                  </Link>
-                </div>
-
-                <div className="mt-8 pt-4 border-t border-zinc-100">
-                  {user ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setMobileOpen(false)
-                        handleLogoutClick()
-                      }}
-                      className="w-full gap-2 text-xs text-red-600 hover:bg-red-50"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Sign Out
-                    </Button>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setMobileOpen(false)
-                          navigate('/login')
-                        }}
-                        className="w-full text-xs"
-                      >
-                        Sign In
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          setMobileOpen(false)
-                          navigate('/signup')
-                        }}
-                        className="w-full text-xs bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[hsl(var(--primary))]/90"
-                      >
-                        Student Sign Up
-                      </Button>
+                  {userDepts.length > 0 && (
+                    <div className="flex flex-wrap gap-1 px-4">
+                      {userDepts.map((d) => <Badge key={d.id} variant="outline" className="text-[10px]">{d.name}</Badge>)}
                     </div>
                   )}
-                </div>
-              </SheetContent>
-            </Sheet>
+                  {renderNav(() => setMobileOpen(false))}
+                  {renderSupport(() => setMobileOpen(false))}
+                  {!user && (
+                    <div className="grid gap-2 p-4">
+                      <Button variant="outline" onClick={() => { setMobileOpen(false); navigate('/login') }}>Sign In</Button>
+                      <Button onClick={() => { setMobileOpen(false); navigate('/signup') }}>Student Sign Up</Button>
+                    </div>
+                  )}
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="flex-1 container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        {children}
-      </main>
-
-      {/* Minimal Footer */}
-      <footer className="border-t border-[hsl(var(--border))] bg-white py-6 text-[hsl(var(--muted-foreground))] text-sm">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        </header>
+        <main className="nd-work-main" id="workspace-main">{children}</main>
+        <footer className="nd-work-footer">
           <p>{FOOTER_DISCLAIMER}</p>
-          <div className="flex items-center gap-4">
-            <Link to="/help" className="text-[hsl(var(--primary))] underline-offset-2 hover:underline">
-              Help &amp; Guide
-            </Link>
-            <span>•</span>
-            <Link to="/verify" className="text-[hsl(var(--primary))] underline-offset-2 hover:underline">
-              Public Verification
-            </Link>
-          </div>
-        </div>
-      </footer>
-
-      {/* Logout Confirmation Dialog */}
+          <div><Link to="/help">Help & Guide</Link><Link to="/verify">Public Verification</Link></div>
+        </footer>
+      </div>
       <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="nd-work-overlay">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-heading text-lg font-normal">
-              Sign out of your session?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-muted-foreground">
+            <AlertDialogTitle>Sign out of your session?</AlertDialogTitle>
+            <AlertDialogDescription>
               You will be signed out of your {APP_NAME} account on this device. Any unsubmitted changes will not be saved.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="text-xs">Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirmLogout}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold"
-            >
-              Sign Out
-            </AlertDialogAction>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmLogout} className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">Sign Out</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
