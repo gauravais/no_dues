@@ -393,7 +393,7 @@ export function AdminLabCoursesPage() {
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-16">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
+        <div className="nd-work-pagehead flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <FlaskConical className="w-5 h-5 text-zinc-900" />

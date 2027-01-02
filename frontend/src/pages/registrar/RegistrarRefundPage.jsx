@@ -726,7 +726,7 @@ export function RegistrarRefundPage() {
     <AppShell>
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
+        <div className="nd-work-pagehead flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <div className="w-8 h-8 rounded-lg bg-zinc-100 border border-border flex items-center justify-center text-zinc-900">
@@ -858,8 +858,8 @@ export function RegistrarRefundPage() {
         </div>
 
         {/* Summary Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-border bg-white p-4 shadow-2xs space-y-1">
+        <div className="nd-metric-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="nd-stat-card space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block">
               Awaiting Bank Payment (To Pay)
             </span>
@@ -876,7 +876,7 @@ export function RegistrarRefundPage() {
             </span>
           </div>
 
-          <div className="rounded-xl border border-border bg-white p-4 shadow-2xs space-y-1">
+          <div className="nd-stat-card space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block">
               Disbursed Refunds (Paid)
             </span>
